@@ -3,7 +3,7 @@ import Card from './layout/Card';
 import '../styles/components/TranscriptView.css';
 
 function TranscriptView({ transcriptionData }) {
-  const [viewMode, setViewMode] = useState('paragraph'); // 'paragraph', 'timeline'
+  const [viewMode, setViewMode] = useState('paragraph');
   
   if (!transcriptionData || transcriptionData.length === 0) {
     return (
@@ -15,17 +15,14 @@ function TranscriptView({ transcriptionData }) {
     );
   }
   
-  // Sort segments by start time
   const sortedData = [...transcriptionData].sort((a, b) => a.start - b.start);
   
-  // Format time helper function
   const formatTime = (seconds) => {
     const minutes = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
     return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
   
-  // Format paragraph with speed indicators (bold for too fast, italic for too slow)
   const getParagraphText = () => {
     return sortedData.map((segment, index) => {
       const text = segment.text.trim();
@@ -33,18 +30,29 @@ function TranscriptView({ transcriptionData }) {
       
       let formattedText;
       if (segment.wps > 3.0) {
-        // Too fast - make bold
         formattedText = <strong key={index}>{text} </strong>;
-      } else if (segment.wps < 1.0) {
-        // Too slow - make italic
+      } else if (segment.wps < 2.0) {
         formattedText = <em key={index}>{text} </em>;
       } else {
-        // Normal speed - no formatting
         formattedText = <span key={index}>{text} </span>;
       }
       
       return formattedText;
     });
+  };
+  
+  const getEmotionColor = (emotion) => {
+    const emotionColors = {
+      energized: "#06d6a0",
+      animated: "#7cfc00",
+      calm: "#6495ed",
+      steady: "#d3d3d3",
+      subdued: "#b0c4de",
+      flat: "#708090",
+      tense: "#ff7f50",
+      unknown: "#ffffff"
+    };
+    return emotionColors[emotion] || "#d3d3d3";
   };
   
   return (
@@ -88,7 +96,7 @@ function TranscriptView({ transcriptionData }) {
                 key={index} 
                 className={`transcript-segment ${
                   segment.wps > 3.0 ? 'too-fast' : 
-                  segment.wps < 1.0 ? 'too-slow' : 'normal-speed'
+                  segment.wps < 2.0 ? 'too-slow' : 'normal-speed'
                 }`}
               >
                 <div className="segment-header">
@@ -101,13 +109,19 @@ function TranscriptView({ transcriptionData }) {
                     }}>
                       {segment.emotion}
                     </span>
+                    {segment.status === 'incongruent' && (
+                      <span className="segment-emotion" title="Tone and words disagree here"
+                            style={{ backgroundColor: '#f72585', color: 'white' }}>
+                        tone ≠ words
+                      </span>
+                    )}
                     <span className={`segment-wps ${
                       segment.wps > 3.0 ? 'too-fast' : 
-                      segment.wps < 1.0 ? 'too-slow' : 'normal-speed'
+                      segment.wps < 2.0 ? 'too-slow' : 'normal-speed'
                     }`}>
-                      {segment.wps.toFixed(1)} WPS
+                      {(segment.wps || 0).toFixed(1)} WPS
                       {segment.wps > 3.0 && " (too fast)"}
-                      {segment.wps < 1.0 && " (too slow)"}
+                      {segment.wps < 2.0 && " (too slow)"}
                     </span>
                   </div>
                 </div>
@@ -121,24 +135,6 @@ function TranscriptView({ transcriptionData }) {
       </div>
     </Card>
   );
-}
-
-// Helper function to get emotion color
-function getEmotionColor(emotion) {
-  const emotionColors = {
-    "angry": "#ff6b6b",
-    "calm": "#6495ed",
-    "sad": "#9370db",
-    "surprised": "#ffd700",
-    "happy": "#7cfc00",
-    "neutral": "#d3d3d3",
-    "anxious": "#ff7f50",
-    "disappointed": "#708090",
-    "fearful": "#8a2be2",
-    "excited": "#00ff7f",
-    "unknown": "#ffffff"
-  };
-  return emotionColors[emotion] || "#d3d3d3";
 }
 
 export default TranscriptView;

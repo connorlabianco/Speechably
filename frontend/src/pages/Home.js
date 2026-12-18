@@ -1,8 +1,7 @@
-// src/pages/Home.js
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import VideoUploader from '../components/VideoUploader';
-import FeatureList from '../components/FeatureList';
+import ImprovementTimeline from '../components/ImprovementTimeline';
 import '../styles/pages/Home.css';
 
 function Home({ onAnalysisComplete }) {
@@ -12,7 +11,13 @@ function Home({ onAnalysisComplete }) {
   const handleUploadSuccess = (data) => {
     setIsLoading(false);
     onAnalysisComplete(data);
-    navigate('/analysis');
+    // Navigate to the analysis page using the ID from the database
+    if (data.analysis_id) {
+      navigate(`/analysis/${data.analysis_id}`);
+    } else {
+      // Fallback to the old route if no ID is provided
+      navigate('/analysis');
+    }
   };
 
   const handleUploadStart = () => {
@@ -22,28 +27,46 @@ function Home({ onAnalysisComplete }) {
   const handleUploadError = (error) => {
     setIsLoading(false);
     console.error("Upload error:", error);
-    // Show error state
+  };
+
+  const handlePracticeConversationClick = () => {
+    navigate('/practice');
   };
 
   return (
     <div className="home-page">
-      <section className="hero">
-        <h1>Speechably</h1>
-        <p className="tagline">Creating confidence through user-driven feedback.</p>
-        <p className="subtitle">Upload a video of yourself speaking to get personalized feedback on your speech emotion and delivery.</p>
+      <div className="home-container">
+        <section className="improvement-section">
+          <ImprovementTimeline />
+        </section>
         
-        <VideoUploader 
-          onUploadStart={handleUploadStart}
-          onUploadSuccess={handleUploadSuccess}
-          onUploadError={handleUploadError}
-          isLoading={isLoading}
-        />
-      </section>
-      
-      <section className="features">
-        <h2>Key Features</h2>
-        <FeatureList />
-      </section>
+        <section className="upload-section">
+          <div className="upload-card">
+            <h2>Start New Analysis</h2>
+            <p className="upload-subtitle">
+              Upload a video of yourself speaking to get personalized feedback on your speech emotion and delivery.
+            </p>
+            
+            <VideoUploader 
+              onUploadStart={handleUploadStart}
+              onUploadSuccess={handleUploadSuccess}
+              onUploadError={handleUploadError}
+              isLoading={isLoading}
+            />
+          </div>
+          
+          <div className="or-divider">
+            <span>OR</span>
+          </div>
+          
+          <button 
+            className="conversation-practice-btn"
+            onClick={handlePracticeConversationClick}
+          >
+            Conversation Practice
+          </button>
+        </section>
+      </div>
     </div>
   );
 }

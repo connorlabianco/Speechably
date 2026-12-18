@@ -1,0 +1,17 @@
+id,sentence,words_tone,say_it,expected_conflict
+1,"I'm thrilled to finally show you what we've built.",positive-excited,flat and tired,flat_delivery
+2,"I'm thrilled to finally show you what we've built.",positive-excited,genuinely excited,none
+3,"This is the most important result in the whole project.",positive-assertive,quiet and unsure,sounds_unsure
+4,"This is the most important result in the whole project.",positive-assertive,confident,none
+5,"Unfortunately, we lost two of our biggest clients this quarter.",negative,cheerful and upbeat,upbeat_on_serious
+6,"Unfortunately, we lost two of our biggest clients this quarter.",negative,serious and calm,none
+7,"Oh great, another meeting that could have been an email.",positive-literal,sarcastic,possible_sarcasm
+8,"The next slide shows revenue by region for the last three years.",neutral,very tense and fast,tense_delivery
+9,"The next slide shows revenue by region for the last three years.",neutral,calm,none
+10,"I really appreciate everyone who helped make this happen.",positive-warm,monotone,flat_delivery
+11,"I really appreciate everyone who helped make this happen.",positive-warm,warm,none
+12,"We are absolutely confident this plan will work.",positive-assertive,hesitant with rising pitch,sounds_unsure
+13,"Sadly, the experiment did not replicate.",negative,laughing,upbeat_on_serious
+14,"Thanks so much for waiting, I know this took forever.",positive,annoyed,possible_sarcasm
+15,"Let me walk you through the methodology step by step.",neutral,calm,none
+16,"Let me walk you through the methodology step by step.",neutral,nervous and rushed,tense_delivery

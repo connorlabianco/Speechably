@@ -1,21 +1,65 @@
-// src/components/layout/Header.js
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import ApiKeySettings from '../ApiKeySettings';
 import '../../styles/components/layout/Header.css';
 
 function Header() {
+  const { user, logout, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate('/login');
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
+  };
+
   return (
     <header className="header">
       <div className="header-container">
         <Link to="/" className="logo">
-          <span className="logo-icon">🗣️</span>
-          <span className="logo-text">Speechably</span>
+          <img src="/logo-cat.png" alt="Speechablys Logo" className="logo-icon" />
+          <span className="logo-text">Speechablys</span>
         </Link>
         <nav className="main-nav">
-          <ul>
-            <li><Link to="/">Home</Link></li>
-            <li><a href="https://github.com/connorlabianco/Speechably" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <ul className="nav-links">
+            <li><Link to="/" className="nav-link">Home</Link></li>
+            {isAuthenticated && (
+              <>
+                <li><Link to="/dashboard" className="nav-link">Dashboard</Link></li>
+                <li><Link to="/history" className="nav-link">History</Link></li>
+              </>
+            )}
           </ul>
+          <ApiKeySettings />
+          {isAuthenticated ? (
+            <div className="user-menu">
+              {user && (
+                <div className="user-info">
+                  {user.picture && (
+                    <img 
+                      src={user.picture} 
+                      alt={user.name || 'User'} 
+                      className="user-avatar"
+                    />
+                  )}
+                  <span className="user-name">{user.name || user.email || 'Guest'}</span>
+                </div>
+              )}
+              <button 
+                className="btn-logout"
+                onClick={handleLogout}
+                type="button"
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <Link to="/login" className="btn-login">Login</Link>
+          )}
         </nav>
       </div>
     </header>

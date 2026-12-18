@@ -43,3 +43,13 @@ Speechably/frontend/node_modules/
 /backend/dist/
 /backend/build/
 /backend/*.egg-info/
+/backend/logs/gemini_debug/
+# Databases (never commit user data)
+*.db
+*.sqlite3
+
+# Training artifacts
+training/data/
+training/runs/
+training/outputs/
+*.safetensors

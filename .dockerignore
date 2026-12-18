@@ -1,0 +1,13 @@
+.git
+**/node_modules
+frontend/build
+**/__pycache__
+**/*.pyc
+**/.env
+**/*.db
+backend/uploads
+backend/temp
+backend/logs
+training/data
+training/runs
+training/outputs

@@ -1,140 +1,90 @@
-import subprocess
-from pathlib import Path
+"""
+Audio extraction and loading.
+
+Replaces the old AudioSegmenter, which cut every upload into fixed 4-7 s
+chunks by the clock. Chunking now happens later, along utterance boundaries
+(see services/segmentation.py), so this module only:
+
+  1. extracts a 16 kHz mono PCM WAV for the acoustic model and prosody, and
+  2. makes a small mono MP3 copy that is sent to Gemini for transcription.
+"""
 import os
+import shutil
+import subprocess
+import wave
 from dataclasses import dataclass
-from typing import Optional, Tuple, List
-import re
+from typing import Optional
+
+import numpy as np
+
+SAMPLE_RATE = 16000
+
+
+class AudioError(RuntimeError):
+    """Raised when ffmpeg cannot read or convert the upload (reported to the user as a 400)."""
+    status = 400
+    code = "audio_error"
+
 
 @dataclass
-class AudioSegmenterConfig:
-    min_duration: float = 4
-    max_duration: float = 7
-    ffmpeg_path: Optional[str] = None
-    audio_sample_rate: int = 16000
-    audio_channels: int = 1
+class ExtractedAudio:
+    wav_path: str
+    mp3_path: str
+    duration: float
 
-class AudioSegmenter:
-    def __init__(self, config: Optional[AudioSegmenterConfig] = None):
-        """
-        Initialize the audio segmenter with optional configuration.
-        
-        Args:
-            config: The segmenter configuration
-        """
-        self.config = config or AudioSegmenterConfig()
-        if not self.config.ffmpeg_path:
-            # Default to system FFmpeg
-            self.config.ffmpeg_path = 'ffmpeg'
 
-    def _get_audio_duration(self, audio_path: str) -> float:
-        """
-        Get the duration of an audio file using FFmpeg.
-        
-        Args:
-            audio_path: Path to the audio file
-            
-        Returns:
-            Duration in seconds
-        """
-        cmd = [
-            self.config.ffmpeg_path,
-            '-i', audio_path,
-            '-f', 'null',
-            '-'
-        ]
-        result = subprocess.run(cmd, capture_output=True, text=True)
-        
-        # Extract duration using regex
-        duration_match = re.search(r'Duration: (\d{2}):(\d{2}):(\d{2})\.\d{2}', result.stderr)
-        if duration_match:
-            hours, minutes, seconds = map(int, duration_match.groups())
-            return hours * 3600 + minutes * 60 + seconds
-        return 0.0
+class AudioService:
+    def __init__(self, ffmpeg_path: Optional[str] = None):
+        self.ffmpeg = ffmpeg_path or os.environ.get("FFMPEG_PATH", "ffmpeg")
+        if not (shutil.which(self.ffmpeg) or os.path.isfile(self.ffmpeg)):
+            raise AudioError(
+                f"FFmpeg not found ('{self.ffmpeg}'). Install it or set FFMPEG_PATH."
+            )
 
-    def extract_and_split_audio(self, video_path: str, output_dir: str) -> Tuple[str, List[str]]:
-        """
-        Extract audio from video and split it into segments.
-        
-        Args:
-            video_path: Path to the input video file
-            output_dir: Directory to save the audio segments
-            
-        Returns:
-            Tuple containing (full_audio_path, list_of_segment_paths)
-        """
-        output_dir = Path(output_dir)
-        output_dir.mkdir(parents=True, exist_ok=True)
+    def _run(self, args):
+        result = subprocess.run(
+            [self.ffmpeg, "-hide_banner", "-loglevel", "error", "-y", *args],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        if result.returncode != 0:
+            raise AudioError(f"FFmpeg failed: {result.stderr.strip()[:500]}")
 
-        # First extract the full audio
-        full_audio_path = str(output_dir / "full_audio.wav")
-        self._extract_full_audio(video_path, full_audio_path)
+    def extract(self, input_path: str, out_dir: str) -> ExtractedAudio:
+        os.makedirs(out_dir, exist_ok=True)
+        wav_path = os.path.join(out_dir, "audio_16k.wav")
+        mp3_path = os.path.join(out_dir, "audio_for_gemini.mp3")
 
-        # Get duration of the audio file
-        duration = self._get_audio_duration(full_audio_path)
+        # 16 kHz mono 16-bit PCM for the models.
+        self._run(["-i", input_path, "-vn", "-ac", "1", "-ar", str(SAMPLE_RATE),
+                   "-acodec", "pcm_s16le", wav_path])
+        # Small copy for Gemini: 10 minutes of audio is about 2.4 MB, well under
+        # the inline request limit, so no Files API upload is needed.
+        self._run(["-i", wav_path, "-ac", "1", "-ar", str(SAMPLE_RATE),
+                   "-codec:a", "libmp3lame", "-b:a", "32k", mp3_path])
 
-        # Calculate number of segments
-        num_segments = int(duration // self.config.max_duration) + 1
-        segment_duration = duration / num_segments
+        duration = wav_duration(wav_path)
+        if duration <= 0.2:
+            raise AudioError("The upload has no usable audio track.")
+        return ExtractedAudio(wav_path=wav_path, mp3_path=mp3_path, duration=duration)
 
-        # Adjust segment duration if it's below the minimum
-        if segment_duration < self.config.min_duration and num_segments > 1:
-            num_segments = int(duration // self.config.min_duration)
-            if num_segments < 1:
-                num_segments = 1
-            segment_duration = duration / num_segments
 
-        print(f"Splitting audio into {num_segments} segments of ~{segment_duration:.2f}s each")
-        
-        segment_paths = []
-        for i in range(num_segments):
-            start = i * segment_duration
-            end = min((i + 1) * segment_duration, duration)
-            
-            audio_segment_path = str(output_dir / f"segment_{i+1}.wav")
-            self._extract_audio_segment(full_audio_path, start, end, audio_segment_path)
-            
-            segment_paths.append(audio_segment_path)
-            print(f"Saved segment {i+1}: {audio_segment_path}")
+def wav_duration(path: str) -> float:
+    with wave.open(path, "rb") as w:
+        return w.getnframes() / float(w.getframerate())
 
-        return full_audio_path, segment_paths
 
-    def _extract_full_audio(self, video_path: str, output_path: str):
-        """
-        Extract full audio from a video file.
-        
-        Args:
-            video_path: Path to the video file
-            output_path: Path to save the extracted audio
-        """
-        cmd = [
-            self.config.ffmpeg_path,
-            '-i', str(video_path),
-            '-vn',  # no video
-            '-acodec', 'pcm_s16le',
-            '-ar', str(self.config.audio_sample_rate),
-            '-ac', str(self.config.audio_channels),
-            output_path
-        ]
-        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
-
-    def _extract_audio_segment(self, audio_path: str, start: float, end: float, output_path: str):
-        """
-        Extract a segment of audio from a larger audio file.
-        
-        Args:
-            audio_path: Path to the source audio file
-            start: Start time in seconds
-            end: End time in seconds
-            output_path: Path to save the segment
-        """
-        cmd = [
-            self.config.ffmpeg_path,
-            '-i', str(audio_path),
-            '-ss', str(start),
-            '-to', str(end),
-            '-acodec', 'pcm_s16le',
-            '-ar', str(self.config.audio_sample_rate),
-            '-ac', str(self.config.audio_channels),
-            output_path
-        ]
-        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+def load_wav(path: str) -> np.ndarray:
+    """Load a 16-bit PCM mono WAV as float32 in [-1, 1]."""
+    with wave.open(path, "rb") as w:
+        if w.getsampwidth() != 2:
+            raise AudioError("Expected 16-bit PCM audio")
+        if w.getframerate() != SAMPLE_RATE:
+            raise AudioError(f"Expected {SAMPLE_RATE} Hz audio, got {w.getframerate()}")
+        frames = w.readframes(w.getnframes())
+        channels = w.getnchannels()
+    audio = np.frombuffer(frames, dtype="<i2").astype(np.float32) / 32768.0
+    if channels > 1:
+        audio = audio.reshape(-1, channels).mean(axis=1)
+    return audio
