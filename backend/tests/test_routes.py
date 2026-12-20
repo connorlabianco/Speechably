@@ -144,3 +144,14 @@ def test_fusion_config_is_loaded_with_unknown_keys_ignored(tmp_path, monkeypatch
     import app as app_module
     loaded = app_module.create_app().config["FUSION_CONFIG"]
     assert loaded.p_threshold == 0.7 and loaded.gmm_congruent == (0.1, 0.05)
+
+def test_account_delete_needs_intent_and_clears_login(client):
+    assert client.delete('/api/account').status_code == 403
+    assert client.delete('/api/account', headers={'X-Speechably-Action': 'delete'}).status_code == 204
+    assert client.get('/api/user').status_code == 401
+
+
+def test_missing_models_are_visible(client):
+    data = client.get('/api/models').get_json()
+    assert data['text'] == 'unconfigured'
+    assert data['ready'] is False

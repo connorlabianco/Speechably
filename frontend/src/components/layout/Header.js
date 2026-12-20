@@ -21,8 +21,8 @@ function Header() {
     <header className="header">
       <div className="header-container">
         <Link to="/" className="logo">
-          <img src="/logo-cat.png" alt="Speechablys Logo" className="logo-icon" />
-          <span className="logo-text">Speechablys</span>
+          <img src="/logo-cat.png" alt="Speechably Logo" className="logo-icon" />
+          <span className="logo-text">Speechably</span>
         </Link>
         <nav className="main-nav">
           <ul className="nav-links">

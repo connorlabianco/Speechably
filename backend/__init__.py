@@ -1,3 +1,3 @@
 """
-Backend package for Speechablys Flask application.
+Backend package for Speechably Flask application.
 """

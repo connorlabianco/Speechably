@@ -4,6 +4,7 @@ segment splitter. Whisper, the text model and Gemini are replaced with fakes
 (no network, no torch).
 """
 import os
+import shutil
 import subprocess
 import sys
 import wave
@@ -21,7 +22,7 @@ from services.transcribe_local import split_segment  # noqa: E402
 SR = 16000
 CFG = FusionConfig()
 FEEDBACK_KEYS = {"summary", "strengths", "improvement_areas", "coaching_tips", "delivery_alignment"}
-HAS_FFMPEG = subprocess.run(["which", "ffmpeg"], capture_output=True).returncode == 0
+HAS_FFMPEG = shutil.which("ffmpeg") is not None
 
 
 def tone_track(spec, noise=0.002, seed=0):

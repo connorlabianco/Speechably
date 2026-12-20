@@ -1,0 +1,94 @@
+{
+  "method": "polarity",
+  "acoustic_mean": {
+    "valence": 0.3765,
+    "arousal": 0.5921,
+    "dominance": 0.6111
+  },
+  "acoustic_std": {
+    "valence": 0.0957,
+    "arousal": 0.2395,
+    "dominance": 0.2147
+  },
+  "spread": 0.18,
+  "resid_intercept": {
+    "valence": 0.5682,
+    "arousal": 0.4744,
+    "dominance": 0.4749
+  },
+  "resid_coef": [
+    [
+      0.4628,
+      -0.0101,
+      -0.0186
+    ],
+    [
+      0.025,
+      0.0376,
+      -0.0245
+    ],
+    [
+      -0.0056,
+      0.0287,
+      -0.02
+    ]
+  ],
+  "resid_sd": {
+    "valence": 0.1736,
+    "arousal": 0.163,
+    "dominance": 0.1625
+  },
+  "z_weights": {
+    "valence": 1.0,
+    "arousal": 0.0,
+    "dominance": 0.0436
+  },
+  "platt_a": -0.846696620943224,
+  "platt_b": 0.8316900262760922,
+  "neutral_text_intensity": 0.25,
+  "polarity_voice": {
+    "intercept": -3.539010816341067,
+    "coef": {
+      "valence": 5.566021236957379,
+      "arousal": 0.33580114485913115,
+      "dominance": -0.6972005858976508
+    }
+  },
+  "polarity_words": {
+    "intercept": 0.2620223376224733,
+    "coef": {
+      "valence": 4.049308154574581,
+      "arousal": -1.0755086381676493,
+      "dominance": 0.14977819068977918
+    }
+  },
+  "dist_weights": {
+    "valence": 1.0,
+    "arousal": 1.0,
+    "dominance": 0.5
+  },
+  "gmm_congruent": [
+    0.12,
+    0.07
+  ],
+  "gmm_incongruent": [
+    0.36,
+    0.12
+  ],
+  "prior_incongruent": 0.25,
+  "p_threshold": 0.651,
+  "min_reliability": 0.35,
+  "trust_voice": {
+    "valence": 0.6,
+    "arousal": 1.0,
+    "dominance": 0.8
+  },
+  "trust_words": {
+    "valence": 1.0,
+    "arousal": 0.45,
+    "dominance": 0.6
+  },
+  "prosody_boost_on_conflict": 1.5,
+  "smoothing_tau": 3.0,
+  "_provenance": "Fitted by training/bench_incongruence.py on the calibration split only (27 CREMA-D speakers x EmoBank dev; voice model 3loi/SER-Odyssey-Baseline-WavLM-Multi-Attributes@00d0e12, words model RoBERTa fine-tuned on EmoBank train), 2026-12-18."
+}

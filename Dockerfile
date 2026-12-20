@@ -22,6 +22,7 @@ RUN useradd -m -u 1000 user
 ENV HOME=/home/user \
     HF_HOME=/home/user/.cache/huggingface \
     PYTHONUNBUFFERED=1 \
+    TORCH_THREADS=2 WHISPER_THREADS=2 OMP_NUM_THREADS=2 \
     PORT=7860 \
     FRONTEND_BUILD=/app/frontend/build
 

@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>Speechably worker bench</title>
+<script type="module">
+// Runs public/inference.js (the app's worker) on a 16 kHz WAV and records every message with a timestamp.
+function wav(buf) {
+  const v = new DataView(buf); let o = 12;
+  while (o < v.byteLength) {
+    const id = String.fromCharCode(...new Uint8Array(buf, o, 4)), size = v.getUint32(o + 4, true);
+    if (id === "data") { const x = new Float32Array(size / 2); for (let i = 0; i < x.length; i++) x[i] = v.getInt16(o + 8 + 2 * i, true) / 32768; return x; }
+    o += 8 + size + (size % 2);
+  }
+}
+function phase(message, log, t0) {
+  return new Promise((resolve) => {
+    const w = new Worker("/inference.js", { type: "module" });
+    w.onerror = (e) => resolve({ error: "worker error " + (e.message || "") });
+    w.onmessage = ({ data }) => {
+      if (data.message) { log.push([Math.round(performance.now() - t0), data.message]); return; }
+      w.terminate(); resolve(data);
+    };
+    w.postMessage(message, message.buffer ? [message.buffer.buffer] : []);
+  });
+}
+const done = (r, t0, log) => ({ ...r, wallMs: Math.round(performance.now() - t0), isolated: self.crossOriginIsolated,
+  cores: navigator.hardwareConcurrency, log });
+// One worker for everything (rows given: score that transcript against the audio).
+window.run = async (name, rows = null) => {
+  const x = wav(await (await fetch("/audio/" + name)).arrayBuffer());
+  const t0 = performance.now(), log = [];
+  return done(await phase({ buffer: x, rows, forceCPU: true }, log, t0), t0, log);
+};
+// The app's flow (src/studio/inference.js run()): transcribe in one worker, end it, score in another.
+window.run2 = async (name) => {
+  const x = wav(await (await fetch("/audio/" + name)).arrayBuffer());
+  const t0 = performance.now(), log = [];
+  const heard = await phase({ buffer: x.slice(), transcribeOnly: true, forceCPU: true }, log, t0);
+  if (heard.error) return done(heard, t0, log);
+  const r = await phase({ buffer: x, rows: heard.rows, forceCPU: true }, log, t0);
+  return done({ ...r, device: heard.device, timings: { ...heard.timings, ...r.timings } }, t0, log);
+};
+window.ready = true;
+</script>

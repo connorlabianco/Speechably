@@ -55,7 +55,7 @@ function HomeLanding() {
         {/* Hero Section */}
         <section className="landing-hero">
           <div className="hero-content">
-            <h1>Speechablys</h1>
+            <h1>Speechably</h1>
             <p className="hero-subtitle">
               Creating confidence through user-driven feedback.
             </p>

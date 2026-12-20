@@ -5,6 +5,7 @@ pydantic and ffmpeg: torch, transformers and Gemini are replaced with fakes.
     cd backend && python -m pytest -q tests
 """
 import os
+import shutil
 import subprocess
 import sys
 import wave
@@ -49,6 +50,17 @@ def test_vad_finds_speech_and_pauses():
     assert abs(regs[0][0] - 0.5) < 0.1 and abs(regs[0][1] - 3.5) < 0.1
     pauses = vad.pauses()
     assert len(pauses) == 1 and 0.6 < pauses[0][1] - pauses[0][0] < 1.0
+
+
+def test_vad_finds_no_speech_in_silence_hum_tones_or_white_noise():
+    rng = np.random.default_rng(1)
+    t = np.arange(3 * SR) / SR
+    for x in (np.zeros(3 * SR), 0.03 * rng.standard_normal(3 * SR), 0.05 * np.sin(2 * np.pi * 60 * t),
+              np.clip(1.5 * np.sin(2 * np.pi * 220 * t), -1, 1), 0.0005 * rng.standard_normal(3 * SR)):
+        assert not seg.detect_speech(x.astype(np.float32)).speech.any()
+    # quiet speech-like audio with pauses is still found
+    x = tone_track([(0.5, 0, 0), (2.0, 0.01, 140), (0.5, 0, 0)], noise=0.0003)
+    assert len(seg.detect_speech(x).regions()) == 1
 
 
 def test_boundaries_snap_to_pauses_and_merge_short():
@@ -199,7 +211,7 @@ def test_single_channel_and_summary():
 
 
 # --------------------------------------------------------- full pipeline
-@pytest.mark.skipif(subprocess.run(["which", "ffmpeg"], capture_output=True).returncode != 0,
+@pytest.mark.skipif(shutil.which("ffmpeg") is None,
                     reason="ffmpeg not installed")
 def test_pipeline_end_to_end(tmp_path, monkeypatch):
     from services import pipeline

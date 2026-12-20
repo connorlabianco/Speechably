@@ -44,7 +44,7 @@ export const apiFetch = async (path, { json, gemini = false, ...opts } = {}) => 
   return data;
 };
 
-export const getAuthConfig = () => apiFetch('/auth-config').catch(() => ({ mode: 'guest', google_enabled: false }));
+export const getAuthConfig = () => apiFetch('/auth-config').catch(() => ({ google_enabled: false }));
 
 export const getCurrentUser = async () => {
   try {
@@ -70,15 +70,20 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const uploadVideo = async (formData, onProgress) => {
   const { job_id: jobId } = await apiFetch('/upload', { method: 'POST', body: formData, gemini: 'optional' });
   let delay = 1000;
+  const deadline = Date.now() + 20 * 60 * 1000;
+  let failures = 0;
   for (;;) {
+    if (Date.now() > deadline) throw new ApiError('Analysis timed out. Check your history before retrying.', 408);
     await sleep(delay);
     delay = Math.min(delay * 1.3, 4000);
     let job;
     try {
       job = await apiFetch(`/jobs/${jobId}`);
+      failures = 0;
     } catch (e) {
       if (e.status === 404) throw new ApiError('The analysis job was lost (the server may have restarted). Please retry.', 404);
-      continue; // transient network error, keep polling
+      if (++failures >= 4 || (e.status && e.status < 500)) throw e;
+      continue;
     }
     if (onProgress) onProgress({ message: job.message, progress: job.progress, queue: job.queue_position });
     if (job.state === 'done') return job.result;

@@ -30,6 +30,11 @@ import numpy as np
 SR = 16000
 FRAME = int(0.030 * SR)   # 30 ms analysis frame
 HOP = int(0.010 * SR)     # 10 ms hop
+# A recording with less level contrast than this (digital silence, hum, tones, white noise), or that
+# never gets louder than MIN_SPEECH_DBFS, holds no speech. Across 7,514 CREMA-D and LibriSpeech clips
+# the smallest contrast was 5.7 dB and the quietest loud level -44.8 dBFS (scripts/vad_study.py).
+MIN_CONTRAST_DB = 3.0
+MIN_SPEECH_DBFS = -60.0
 
 
 @dataclass
@@ -97,6 +102,8 @@ def detect_speech(audio: np.ndarray,
     # counts as speech.
     threshold = max(noise_floor + 6.0, noise_floor + 0.35 * (loud - noise_floor), -55.0)
     threshold = min(threshold, loud - 12.0)
+    if loud - noise_floor < MIN_CONTRAST_DB or loud < MIN_SPEECH_DBFS:
+        return VadResult(np.zeros(len(rms_db), dtype=bool), times, rms_db, noise_floor, threshold)
     speech = rms_db > threshold
 
     # Fill short gaps (stop consonants, brief dips), then drop speech blips.

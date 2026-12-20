@@ -97,8 +97,8 @@ function Login() {
       <div className="login-container">
         <div className="login-card">
           <div className="login-header">
-            <img src="/logo-cat.png" alt="Speechablys Logo" className="logo-icon" />
-            <h1>Speechablys</h1>
+            <img src="/logo-cat.png" alt="Speechably Logo" className="logo-icon" />
+            <h1>Speechably</h1>
             <p className="login-subtitle">Sign in to get started</p>
           </div>
           

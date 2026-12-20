@@ -81,7 +81,8 @@ def create_app():
         return jsonify({'error': 'Not signed in'}), 401
 
     app.config['GOOGLE_OAUTH'] = None
-    if app.config['AUTH_MODE'] in ('google', 'both') and os.environ.get('GOOGLE_CLIENT_ID'):
+    if app.config['AUTH_MODE'] in ('google', 'both') and all(
+            os.environ.get(k) for k in ('GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'SECRET_KEY')):
         from authlib.integrations.flask_client import OAuth
         oauth = OAuth(app)
         app.config['GOOGLE_OAUTH'] = oauth.register(
@@ -132,11 +133,16 @@ def create_app():
     # Warm the acoustic model in the background so the first upload is fast.
     if os.environ.get("PRELOAD_MODEL", "1") == "1":
         def _warm():
-            try:
-                from services.acoustic_model import get_acoustic_model
-                get_acoustic_model().load()
-            except Exception:
-                pass
+            from services.acoustic_model import get_acoustic_model
+            from services.transcribe_local import get_local_transcriber
+            from services.text_affect import get_text_affect_model
+            text = get_text_affect_model()
+            for model in [get_acoustic_model(), get_local_transcriber(), *([text] if text.configured else [])]:
+                try:
+                    model.load()
+                except Exception as exc:
+                    model.error = type(exc).__name__
+                    app.logger.warning("Unavailable model: %s", type(model).__name__)
         threading.Thread(target=_warm, daemon=True).start()
 
     return app

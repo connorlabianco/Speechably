@@ -1,0 +1,168 @@
+{
+  "rows": [
+    {
+      "start": 0,
+      "end": 4,
+      "text": "This line contains exactly six different words",
+      "n_words": 7,
+      "voice_raw": {
+        "valence": 0.13,
+        "arousal": 0.6,
+        "dominance": 0.54
+      },
+      "words": {
+        "valence": 0.85,
+        "arousal": 0.48,
+        "dominance": 0.53,
+        "confidence": 0.85,
+        "lexical_intensity": 0.9
+      }
+    },
+    {
+      "start": 5,
+      "end": 9,
+      "text": "This line contains exactly six different words",
+      "n_words": 7,
+      "voice_raw": {
+        "valence": 0.68,
+        "arousal": 0.6,
+        "dominance": 0.54
+      },
+      "words": {
+        "valence": 0.75,
+        "arousal": 0.48,
+        "dominance": 0.53,
+        "confidence": 0.85,
+        "lexical_intensity": 0.85
+      }
+    },
+    {
+      "start": 10,
+      "end": 10.5,
+      "text": "This line contains exactly six different words",
+      "n_words": 7,
+      "voice_raw": {
+        "valence": 0.94,
+        "arousal": 0.6,
+        "dominance": 0.54
+      },
+      "words": {
+        "valence": 0.22,
+        "arousal": 0.48,
+        "dominance": 0.53,
+        "confidence": 0.85,
+        "lexical_intensity": 0.8
+      }
+    },
+    {
+      "start": 15,
+      "end": 19,
+      "text": "This line contains exactly six different words",
+      "n_words": 7,
+      "voice_raw": {
+        "valence": 0.94,
+        "arousal": 0.6,
+        "dominance": 0.54
+      },
+      "words": {
+        "valence": 0.32,
+        "arousal": 0.48,
+        "dominance": 0.53,
+        "confidence": 0.85,
+        "lexical_intensity": 0.1
+      }
+    },
+    {
+      "start": 20,
+      "end": 24,
+      "text": "This line contains exactly six different words",
+      "n_words": 7,
+      "voice_raw": {
+        "valence": 0.29,
+        "arousal": 0.6,
+        "dominance": 0.54
+      },
+      "words": {
+        "valence": 0.23,
+        "arousal": 0.48,
+        "dominance": 0.53,
+        "confidence": 0.85,
+        "lexical_intensity": 0.7
+      }
+    },
+    {
+      "start": 25,
+      "end": 29,
+      "text": "This line contains exactly six different words",
+      "n_words": 7,
+      "voice_raw": {
+        "valence": 0.95,
+        "arousal": 0.6,
+        "dominance": 0.54
+      },
+      "words": {
+        "valence": 0.2,
+        "arousal": 0.48,
+        "dominance": 0.53,
+        "confidence": 0.85,
+        "lexical_intensity": 0.9
+      }
+    }
+  ],
+  "expected": [
+    {
+      "status": "incongruent",
+      "p_incongruent": 0.952,
+      "voice": {
+        "valence": 0.126,
+        "arousal": 0.506,
+        "dominance": 0.44
+      }
+    },
+    {
+      "status": "congruent",
+      "p_incongruent": 0.482,
+      "voice": {
+        "valence": 0.918,
+        "arousal": 0.506,
+        "dominance": 0.44
+      }
+    },
+    {
+      "status": "uncertain",
+      "p_incongruent": 0.123,
+      "voice": {
+        "valence": 0.91,
+        "arousal": 0.506,
+        "dominance": 0.44
+      }
+    },
+    {
+      "status": "voice_adds",
+      "p_incongruent": 0.804,
+      "voice": {
+        "valence": 0.942,
+        "arousal": 0.506,
+        "dominance": 0.44
+      }
+    },
+    {
+      "status": "congruent",
+      "p_incongruent": 0.112,
+      "voice": {
+        "valence": 0.445,
+        "arousal": 0.506,
+        "dominance": 0.44
+      }
+    },
+    {
+      "status": "incongruent",
+      "p_incongruent": 0.827,
+      "voice": {
+        "valence": 0.944,
+        "arousal": 0.506,
+        "dominance": 0.44
+      }
+    }
+  ]
+}

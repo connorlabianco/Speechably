@@ -104,6 +104,49 @@ def capabilities():
     }), 200
 
 
+@api_bp.get('/models')
+def model_status():
+    from services.acoustic_model import get_acoustic_model
+    from services.text_affect import get_text_affect_model
+    from services.transcribe_local import get_local_transcriber
+
+    def status(model):
+        if getattr(model, 'loaded', getattr(model, '_loaded', False)):
+            return 'ready'
+        return 'failed' if model.error else 'cold'
+
+    text = get_text_affect_model()
+    states = dict(voice=status(get_acoustic_model()), whisper=status(get_local_transcriber()),
+                  text=status(text) if text.configured else 'unconfigured')
+    return jsonify(**states, ready=all(v == 'ready' for v in states.values()))
+
+
+@api_bp.delete('/account')
+@login_required
+def delete_account():
+    if request.headers.get('X-Speechably-Action') != 'delete':
+        return '', 403
+    user = current_user._get_current_object()
+    if jobs.active_count(user.id):
+        return jsonify(error='Please wait for analysis to finish.'), 409
+    PracticeSession.query.filter_by(user_id=user.id).delete()
+    db.session.delete(user)
+    db.session.commit()
+    logout_user()
+    return '', 204
+
+
+@api_bp.delete('/analysis/<int:analysis_id>')
+@login_required
+def delete_recording(analysis_id):
+    if request.headers.get('X-Speechably-Action') != 'delete':
+        return '', 403
+    entry = Analysis.query.filter_by(user_id=current_user.id, id=analysis_id).first_or_404()
+    db.session.delete(entry)
+    db.session.commit()
+    return '', 204
+
+
 @api_bp.route('/guest-login', methods=['POST'])
 def guest_login():
     if current_app.config['AUTH_MODE'] not in ('guest', 'both'):

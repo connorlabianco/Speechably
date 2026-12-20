@@ -1,3 +1,3 @@
 """
-API package for Speechablys Flask application.
+API package for Speechably Flask application.
 """

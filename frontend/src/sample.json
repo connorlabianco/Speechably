@@ -1,0 +1,37 @@
+[
+    {
+        "end":  5.825,
+        "text":  "Good morning, everyone. Thanks for making the time to be here.",
+        "start":  0
+    },
+    {
+        "end":  14.095,
+        "text":  "Six months ago, we asked a simple question. Why does scheduling a meeting take so many emails?",
+        "start":  5.825
+    },
+    {
+        "end":  20.565,
+        "text":  "Today, I\u0027m thrilled to introduce our new scheduling tool.",
+        "start":  14.095
+    },
+    {
+        "end":  26.26,
+        "text":  "It finds a time that works for your whole team, even across time zones.",
+        "start":  20.565
+    },
+    {
+        "end":  30.444375,
+        "text":  "In our pilot, we cut the average wait from three days to just twenty minutes.",
+        "start":  26.26
+    },
+    {
+        "end":  35.809375,
+        "text":  "That means fewer interruptions, and more time for the work that matters.",
+        "start":  30.444375
+    },
+    {
+        "end":  38.669375,
+        "text":  "Let\u0027s take a look at how it works.",
+        "start":  35.809375
+    }
+]
