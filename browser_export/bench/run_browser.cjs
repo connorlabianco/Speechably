@@ -32,10 +32,11 @@ function treeRss(pid) {
     await page.waitForFunction(() => window.ready);
     const rows = rowsByFile ? rowsByFile[file] : null;
     const r = rows ? await page.evaluate(([f, x]) => window.run(f, x), [file, rows])
-      : process.env.TWO_PHASE === "1" ? await page.evaluate((f) => window.run2(f), file) : await page.evaluate((f) => window.run(f), file);
+      : process.env.TWO_PHASE === "1" ? await page.evaluate(([f, fast]) => window.run2(f, fast), [file, process.env.FAST === "1"])
+      : await page.evaluate((f) => window.run(f), file);
     clearInterval(timer);
     const summary = { file, isolated: r.isolated, threads: r.threads, device: r.device, wallMs: r.wallMs, timings: r.timings,
-      peakRssMB: Math.round(peak), error: r.error, warnings: r.warnings, errors: errors.slice(0, 5),
+      peakRssMB: Math.round(peak), voiceModel: r.voiceModel, error: r.error, warnings: r.warnings, errors: errors.slice(0, 5),
       rows: (r.rows || []).map((x) => ({ start: x.start, end: x.end, text: x.text, status: x.status, p: x.p_incongruent, type: x.conflict?.type ?? null,
         voice_raw: x.voice_raw, words: x.words, prosody: x.prosody, voice_reliability: x.voice_reliability })) };
     console.log(JSON.stringify({ ...summary, rows: summary.rows.length, statuses: summary.rows.map((x) => x.status).join(",") }));

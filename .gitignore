@@ -69,3 +69,4 @@ frontend/whisper/
 *.dev.vars
 *.dev.vars.*
 !.dev.vars.example
+.pytest_cache/

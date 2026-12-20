@@ -420,7 +420,23 @@
  "student": {
   "model": "WavLM-base-plus student, 6000 steps on 1 V100 (fp16 AMP), 9,020 CREMA-D calibration-speaker items + 28,515 LibriSpeech train-clean-100 crops",
   "validation_ccc_vs_teacher_best": 0.9436,
-  "q4_mib": 106.3
+  "q4_mib": 106.3,
+  "in_app_120s_same_run": {
+   "setup": "talk_120s.wav, headless Chrome on a Pod batch node, 4 threads, cross-origin isolated, two workers, pack browser-pack-v2",
+   "standard_q4g": {
+    "wall_s": 111.9,
+    "transcribe_s": 35.3,
+    "voice_s": 65.0,
+    "peak_rss_mb": 2111
+   },
+   "fast_student_q4": {
+    "wall_s": 75.9,
+    "transcribe_s": 38.3,
+    "voice_s": 28.8,
+    "peak_rss_mb": 2007
+   },
+   "row_status_agreement": "22 of 22"
+  }
  },
  "webgpu": "Chromium on the V100 nodes exposes only the SwiftShader software adapter; hardware WebGPU is untested"
 }

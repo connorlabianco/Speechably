@@ -38,7 +38,7 @@ import {
 import { setGeminiKey, getGeminiKey } from "../services/geminiKey";
 import { normalize, demo, pace, count, format, flagged } from "./review";
 import { list, save, remove, load } from "./storage";
-import { run } from "./inference";
+import { run, prefetch, voiceChoice, setVoiceChoice, fastVoice } from "./inference";
 import Review from "./Workspace";
 import Coach, { Recorder } from "./Coach";
 import { PracticeHistory, Conversation } from "./Conversations";
@@ -199,6 +199,8 @@ function New({ config, user, setUser }) {
     [busy, update] = useState(""),
     [error, fail] = useState(""),
     [ready, check] = useState(false),
+    [fastReady, checkFast] = useState(false),
+    [voiceModel, pickVoice] = useState(voiceChoice),
     [models, status] = useState();
   const [recording, record] = useState(false);
   const abort = useRef();
@@ -210,12 +212,21 @@ function New({ config, user, setUser }) {
     )
       .then((data) => check(data.every((m) => m?.parts?.length)))
       .catch(() => check(false));
+    fetch("/models/voice-fast.json")
+      .then((r) => r.json())
+      .then((m) => checkFast(!!m?.parts?.length))
+      .catch(() => checkFast(false));
     if (config.mode && !config.edge)
       apiFetch("/models")
         .then(status)
         .catch(() => {});
   }, [config]);
   useEffect(() => () => abort.current?.abort(), []);
+  // Start downloading the models while the user picks or records a file.
+  useEffect(() => {
+    if (ready && mode === "local")
+      prefetch({ fast: fastReady && fastVoice(voiceModel), offline: !!config.offline });
+  }, [ready, fastReady, mode, voiceModel, config.offline]);
   useEffect(() => {
     if (!busy) return;
     const warn = (e) => {
@@ -239,19 +250,27 @@ function New({ config, user, setUser }) {
       )
         throw Error("Choose a supported, nonempty file up to 200 MB.");
       let review,
+        media = file,
         key = crypto.randomUUID();
       if (mode === "local") {
-        const result = await run(file, update, null, controller.signal);
+        const result = await run(file, update, null, controller.signal, {
+          fast: fastReady && fastVoice(voiceModel),
+          offline: !!config.offline,
+        });
         review = {
           ...normalize({
             filename: file.name,
             duration: result.duration,
-            engine: "Browser · " + result.device,
+            engine:
+              "Browser · " +
+              result.device +
+              (result.voiceModel === "fast" ? " · fast voice model" : ""),
             transcription_data: result.rows,
           }),
           warnings: result.warnings || [],
           elapsedMs: result.elapsedMs,
         };
+        if (result.playback) media = result.playback;
       } else {
         if (!user) {
           await guestLogin();
@@ -266,7 +285,7 @@ function New({ config, user, setUser }) {
         review = normalize(await getAnalysisById(key));
       }
       if (controller.signal.aborted) return;
-      await save(key, review, file);
+      await save(key, review, media);
       nav("/analysis/" + key);
     } catch (e) {
       fail(
@@ -315,6 +334,25 @@ function New({ config, user, setUser }) {
               <option value="server">Python server</option>
             )}
           </select>
+          {mode === "local" && ready && fastReady && (
+            <>
+              <h3>Voice model</h3>
+              <select
+                aria-label="Voice model"
+                value={voiceModel}
+                onChange={(e) => {
+                  setVoiceChoice(e.target.value);
+                  pickVoice(e.target.value);
+                }}
+              >
+                <option value="auto">
+                  Automatic · {fastVoice("auto") ? "fast" : "accurate"} on this device
+                </option>
+                <option value="standard">Accurate · closest to the server, slower</option>
+                <option value="fast">Fast · about a third quicker, smaller download</option>
+              </select>
+            </>
+          )}
           {mode === "local" ? (
             <p>
               <LockKeyhole /> Audio stays on this device.{" "}

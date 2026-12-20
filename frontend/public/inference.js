@@ -54,13 +54,15 @@ async function session(ort, model, name, options = {}) {
 // sentence ~2-3x faster in WASM but doubles memory (measured 1.1 GB vs 0.57 GB), so skip it on small devices.
 const lowMemory = () => (navigator.deviceMemory ?? 8) <= 4;
 const textOptions = () => (lowMemory() ? {} : { extra: { session: { disable_quant_qdq: "1" } } });
-// WebGPU only on a real GPU: a software adapter (SwiftShader, which headless and GPU-blocklisted
-// Chrome falls back to) runs Whisper far slower than WASM.
-async function hardwareGPU() {
-  const a = await navigator.gpu?.requestAdapter().catch(() => null);
-  if (!a) return false;
-  const info = a.info || {};
-  return !(a.isFallbackAdapter || info.isFallbackAdapter || /swiftshader/i.test(info.architecture || "") || /swiftshader/i.test(info.vendor || ""));
+// Whisper runs on WASM only. The 8-bit Whisper graphs on WebGPU produced a looping string of
+// unrelated tokens on a real desktop GPU (Chrome, Windows), while WASM transcribes correctly;
+// every accuracy and speed figure in docs/STUDIO.md is measured on WASM.
+// Text that gzip shrinks more than 2.4x is a decoding loop (the threshold faster-whisper uses).
+async function looping(text) {
+  if (text.length < 200 || typeof CompressionStream === "undefined") return false;
+  const raw = new TextEncoder().encode(text);
+  const zipped = await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  return raw.length / zipped.byteLength > 2.4;
 }
 
 async function transcribe(x, forceCPU) {
@@ -99,31 +101,31 @@ async function transcribe(x, forceCPU) {
       stride_length_s: 5,
       return_timestamps: "word",
     });
-    if (words.chunks?.length || x.length > 30 * 16000) return words;
-    // Greedy decoding occasionally returns nothing for a short clip with speech in it (the VAD has
-    // already found speech). One retry without chunking decodes the clip as a single window.
-    return pipe(x, { return_timestamps: "word" });
+    if (words.chunks?.length && !(await looping(words.text))) return words;
+    // Greedy decoding occasionally returns nothing, or loops, on a clip with speech in it. One retry
+    // decodes it differently: without chunking up to 30 s, with a shorter window beyond that.
+    const again = await pipe(x, x.length > 30 * 16000
+      ? { chunk_length_s: 20, stride_length_s: 4, return_timestamps: "word" }
+      : { return_timestamps: "word" });
+    if (await looping(again.text))
+      throw Error("Transcription failed: the speech model repeated itself. Try a shorter or clearer recording.");
+    return again;
   };
-  if (!forceCPU && (await hardwareGPU()))
-    try {
-      output = await run("webgpu");
-      device = "webgpu";
-    } catch {
-      // A failed WebGPU backend can poison the runtime. Retry in a fresh worker.
-      postMessage({ retryCPU: true, buffer: x }, [x.buffer]);
-      return new Promise(() => {});
-    }
-  if (!output) output = await run("wasm");
+  output = await run("wasm");
   await pipe.dispose();
   const rows = wordsToRows(output.chunks, x.length / 16000);
   if (!rows.length)
     throw Error("No speech detected. Check the recording and try again.");
   return { rows, device };
 }
-async function analyze({ buffer, rows, forceCPU, transcribeOnly }) {
-  const [text, voice, c] = await Promise.all(
-    ["/models/text.json", "/models/voice.json", "/calibration.json"].map(get),
+async function analyze({ buffer, rows, forceCPU, transcribeOnly, fast }) {
+  const [text, standard, quick, c] = await Promise.all(
+    ["/models/text.json", "/models/voice.json", fast ? "/models/voice-fast.json" : null, "/calibration.json"].map(
+      (u) => (u ? get(u) : null),
+    ),
   );
+  // The fast (distilled) voice model when asked for and installed, else the standard one.
+  const voice = quick?.parts?.length ? quick : standard;
   let device = "saved audio scores";
   const timings = {};
   const lap = async (name, fn) => {
@@ -216,7 +218,7 @@ async function analyze({ buffer, rows, forceCPU, transcribeOnly }) {
     timings.text_ms = Math.round(performance.now() - t);
     await net.release();
     rows = records;
-    return { rows: fuse(rows, c), device, duration, timings, threads };
+    return { rows: fuse(rows, c), device, duration, timings, threads, voiceModel: voice === standard ? "standard" : "fast" };
   } catch (e) {
     return partial("Tone analysis failed. " + e.message);
   }

@@ -7,7 +7,8 @@ function check(condition, label) {
 }
 const json = (file) =>
   JSON.parse(fs.readFileSync(path.join(root, file), "utf8"));
-for (const name of ["voice", "text"]) {
+const optional = fs.existsSync(path.join(root, "voice-fast.json")) ? ["voice-fast"] : [];
+for (const name of ["voice", "text", ...optional]) {
   const manifest = json(name + ".json");
   check(
     [...manifest.dims].sort().join(",") === "arousal,dominance,valence",

@@ -7,7 +7,7 @@ what your **words** say with a text-only model, and flags the moments where the 
 moments worth fixing. It runs without an API key; adding your own Gemini key unlocks richer
 coaching and a coach you can chat with.
 
-**Local studio preview** · See [APP.md](APP.md) for setup, testing and deployment notes. The sample opens directly in review. Browser analysis runs Whisper on this device. Local tone comparison requires both optional model manifests and their weights. The original Python pipeline remains available separately.
+**Try it: [speechably.connoralabianco.workers.dev](https://speechably.connoralabianco.workers.dev).** No account needed. The whole analysis runs in your browser, so the recording never leaves your device; the first visit downloads about 0.45 GB of models (0.3 GB with the fast voice model), which the browser then keeps. See [APP.md](APP.md) for setup, testing and deployment.
 
 The benchmark figures below come from the Python pipeline. The in-browser version was measured against it on held-out data: see [Browser app](#browser-app).
 
@@ -21,7 +21,7 @@ The benchmark figures below come from the Python pipeline. The in-browser versio
 | Words channel (RoBERTa, fine-tuned here) | CCC **0.82** valence, 0.56 arousal, 0.52 dominance on the EmoBank test split (1,000 sentences) |
 | Real TV sarcasm, zero-shot | AUROC 0.665 [0.600, 0.706] with the residual score; the shipped polarity score is at chance (0.500) on 690 MUStARD utterances. [Why](#real-sarcasm-mustard) |
 | Speed | 19 s to analyse 60 s of speech on 2 CPU cores, the free Hugging Face tier |
-| Service | 49 automated tests; Docker image; CI runs tests, the frontend build and the Docker build |
+| Service | 65 automated tests (52 Python, 13 JavaScript); Docker image; CI runs the tests, the frontend build, a headless-browser check and the Docker build |
 
 Every number in this README comes from measured reports in `reports/` (the Browser app section from
 `reports/browser_inference.json`). Every threshold and fitted parameter comes from a separate calibration split; the test
@@ -174,16 +174,17 @@ JavaScript. Measured on held-out data and in headless Chromium on 4 desktop core
 | Agreement with the Python server, 60 recordings, same transcript | 99.1% of 325 utterance statuses (kappa 0.94); the same 6 contradictions flagged |
 | Agreement with its own transcript | 93.5% of statuses; transcripts differ by 2.2% of words |
 | Speed and memory, 2-minute recording | 105 s end to end, 2.05 GB peak; one thread instead of four makes the voice stage 3.2x slower |
-| Distilled voice model (WavLM-base-plus, trained on one V100) | Voice stage 2.7x faster, 62 s for the same recording, held-out AUROC 0.927; not the default because precision drops from 0.910 to 0.898 |
+| Distilled voice model (WavLM-base-plus, trained on one V100) | Held-out AUROC 0.927, precision 0.898 vs 0.910; offered in the app as the fast choice and picked automatically on devices with 4 GB of memory or 4 cores or fewer |
+| Fast choice in the app, same 2-minute recording | 75.9 s instead of 111.9 s end to end, the same status on all 22 lines |
 
 ## Engineering
 
 | Measure | Value |
 | --- | --- |
-| Python lines (backend / training / scripts) | 3,466 / 1,356 / 399 |
-| JavaScript lines (frontend) | 3,200 |
-| Automated tests | 49 |
-| CI | Tests, frontend build with warnings as errors, Docker build, README up to date |
+| Python lines, tests excluded (backend / training) | 3,363 / 1,997 |
+| JavaScript lines, tests excluded (frontend app and in-browser pipeline) | 6,509 |
+| Automated tests | 52 Python, 13 JavaScript |
+| CI | Tests, frontend build with warnings as errors, cross-origin isolation check in headless Chromium, Docker build |
 
 ## Run it
 
