@@ -7,7 +7,7 @@ what your **words** say with a text-only model, and flags the moments where the 
 moments worth fixing. It runs without an API key; adding your own Gemini key unlocks richer
 coaching and a coach you can chat with.
 
-**Try it: [speechably.connoralabianco.workers.dev](https://speechably.connoralabianco.workers.dev).** No account needed. The whole analysis runs in your browser, so the recording never leaves your device; the first visit downloads about 0.45 GB of models (0.3 GB with the fast voice model), which the browser then keeps. See [APP.md](APP.md) for setup, testing and deployment.
+**Try it: [speechably.clabianco.fyi](https://speechably.clabianco.fyi).** No account needed. The whole analysis runs in your browser, so the recording never leaves your device; the first visit downloads about 0.45 GB of models (0.3 GB with the fast voice model), which the browser then keeps. See [APP.md](APP.md) for setup, testing and deployment.
 
 The benchmark figures below come from the Python pipeline. The in-browser version was measured against it on held-out data: see [Browser app](#browser-app).
 
