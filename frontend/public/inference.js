@@ -1,5 +1,6 @@
 import { pipeline, AutoTokenizer, env } from "./transformers.min.js";
 import { fuse } from "./fusion.mjs";
+import { judge, rank, wordTone } from "./tone.mjs";
 import { scoreAudio, encodeText, wordsFromZ, wordCount, wordsToRows } from "./scoring.mjs";
 import { detectSpeech } from "./audio.mjs";
 // WASM threads need cross-origin isolation (COOP/COEP headers); without it ORT runs on one thread.
@@ -118,14 +119,10 @@ async function transcribe(x, forceCPU) {
     throw Error("No speech detected. Check the recording and try again.");
   return { rows, device };
 }
-async function analyze({ buffer, rows, forceCPU, transcribeOnly, fast }) {
-  const [text, standard, quick, c] = await Promise.all(
-    ["/models/text.json", "/models/voice.json", fast ? "/models/voice-fast.json" : null, "/calibration.json"].map(
-      (u) => (u ? get(u) : null),
-    ),
+async function analyze({ buffer, rows, forceCPU, transcribeOnly }) {
+  const [text, voice, c, tones] = await Promise.all(
+    ["/models/text.json", "/models/voice.json", "/calibration.json", "/tone.json"].map(get),
   );
-  // The fast (distilled) voice model when asked for and installed, else the standard one.
-  const voice = quick?.parts?.length ? quick : standard;
   let device = "saved audio scores";
   const timings = {};
   const lap = async (name, fn) => {
@@ -148,7 +145,7 @@ async function analyze({ buffer, rows, forceCPU, transcribeOnly, fast }) {
   }
   const duration = buffer?.length / 16000;
   const partial = (warning) => ({
-    rows: rows.map((r) =>
+    rows: rank(rows.map((r) =>
       r.edited
         ? {
             ...r,
@@ -157,9 +154,14 @@ async function analyze({ buffer, rows, forceCPU, transcribeOnly, fast }) {
             conflict: null,
             p_incongruent: null,
             residual_z: null,
+            word_tone: null,
+            mismatch_score: null,
+            outcome: null,
+            strength: null,
+            rank: null,
           }
-        : r,
-    ),
+        : { ...r },
+    )),
     warnings: [warning],
     device,
     duration,
@@ -193,8 +195,10 @@ async function analyze({ buffer, rows, forceCPU, transcribeOnly, fast }) {
         audio: buffer,
         rows,
         voiceDims: voice.dims,
-        runVoice: async (x) =>
-          Array.from((await net.run({ audio: new ort.Tensor("float32", x, [1, x.length]) })).vad.data),
+        runVoice: async (x) => {
+          const y = await net.run({ audio: new ort.Tensor("float32", x, [1, x.length]) });
+          return { vad: Array.from(y.vad.data), tone: y.tone && Array.from(y.tone.data) };
+        },
         progress,
       }));
       timings.voice_ms = Math.round(performance.now() - t);
@@ -213,12 +217,14 @@ async function analyze({ buffer, rows, forceCPU, transcribeOnly, fast }) {
       const ids = encodeText(tok, r.text.trim() || ".", text.maxLength);
       const { vad } = await net.run({ input_ids: tensor(ids), attention_mask: tensor(ids.map(() => 1)) });
       r.n_words = wordCount(r.text);
-      r.words = wordsFromZ(Array.from(vad.data), text.dims, r.text);
+      const z = Array.from(vad.data);
+      r.words = wordsFromZ(z, text.dims, r.text);
+      r.word_tone = wordTone(Object.fromEntries(text.dims.map((d, i) => [d, z[i]])), tones);
     }
     timings.text_ms = Math.round(performance.now() - t);
     await net.release();
     rows = records;
-    return { rows: fuse(rows, c), device, duration, timings, threads, voiceModel: voice === standard ? "standard" : "fast" };
+    return { rows: judge(fuse(rows, c), tones), device, duration, timings, threads, version: tones.version };
   } catch (e) {
     return partial("Tone analysis failed. " + e.message);
   }

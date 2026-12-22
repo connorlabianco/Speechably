@@ -63,7 +63,7 @@ function send(req, res) {
     rel.split("/").some((k) => k.startsWith("."))
   )
     return stop(400);
-  if (root !== build && !/\.(bin|onnx|txt|json)$/.test(rel)) return stop(404);
+  if (root !== build && !/\.(bin|onnx|txt|json|mp3)$/.test(rel)) return stop(404);
   if (root === build && (!rel || !path.extname(rel))) rel = "index.html";
   const f = path.resolve(root, rel);
   if (!f.startsWith(root + path.sep)) return stop(400);

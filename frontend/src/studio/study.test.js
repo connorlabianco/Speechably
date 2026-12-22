@@ -1,0 +1,82 @@
+import { pickLines, signals, talkCounts, tally } from "./study";
+import { cut } from "./sharing";
+import { wav } from "./inference";
+
+const t = (unhappy, neutral, happy) => ({ unhappy, neutral, happy });
+const line = (i, more) => ({
+  start: i * 5,
+  end: i * 5 + 4,
+  text: "one two three four five six seven eight",
+  n_words: 8,
+  status: "congruent",
+  outcome: "match",
+  mismatch_score: -0.8,
+  tone: t(0, 0, 1),
+  word_tone: t(0, 0.1, 0.9),
+  ...more,
+});
+const flagged = (rank, more) => ({ outcome: "mismatch", mismatch_score: 0.9 - rank / 10, rank, ...more });
+const rows = [
+  line(0),
+  line(1, flagged(2)),
+  line(2, flagged(0, { status: "incongruent" })),
+  line(3, { status: "incongruent", p_incongruent: 0.8 }),
+  line(4, flagged(1)),
+  line(5, { word_tone: t(0.1, 0.8, 0.1) }),
+  line(6, { outcome: "unsure" }),
+];
+
+test("two strongest new flags, one old flag and one plain line with emotional words", () => {
+  for (let k = 0; k < 50; k++) {
+    const cards = pickLines(rows);
+    const by = (kind) => cards.filter((c) => c.kind === kind).map((c) => c.index);
+    expect(by("new").sort()).toEqual([2, 4]);
+    expect(by("old")).toEqual([3]);
+    expect(by("random")).toEqual([0]);
+    expect(cards.find((c) => c.index === 2).old_flag).toBe(true);
+    expect(tally(cards)).toBe("new:2 old:1 random:1");
+  }
+});
+test("the order is shuffled evenly", () => {
+  const first = {};
+  for (let k = 0; k < 2000; k++) {
+    const { index } = pickLines(rows)[0];
+    first[index] = (first[index] || 0) + 1;
+  }
+  Object.values(first).forEach((n) => expect(Math.abs(n - 500)).toBeLessThan(110));
+  expect(Object.keys(first).length).toBe(4);
+});
+test("nothing flagged means nothing to ask; the A/A check uses unflagged lines only", () => {
+  expect(pickLines([line(0), line(1)])).toEqual([]);
+  const cards = pickLines([...rows, line(7), line(8)], { aa: true });
+  expect(cards.map((c) => c.kind).sort()).toEqual(["new", "random"]);
+  cards.forEach((c) => expect([0, 7, 8]).toContain(c.index));
+});
+test("a line's stored numbers never include its words, and a recording is counted with or without flags", () => {
+  const r = line(0, { voice_raw: { valence: 0.6, arousal: 0.5, dominance: 0.4 }, voice_reliability: 1, prosody: { snr_db: 30 } });
+  const s = signals(r);
+  expect(Object.values(s).every(Number.isFinite)).toBe(true);
+  expect(s.voice_happy).toBe(1);
+  expect(JSON.stringify(s)).not.toMatch(/one|two|three/);
+  expect(talkCounts(rows)).toEqual({ lines: 7, unclear: 1, new_flags: 3, old_flags: 2, both_flags: 1, plain_lines: 1, seconds: 34 });
+  expect(talkCounts([line(0), line(1)])).toMatchObject({ lines: 2, new_flags: 0, plain_lines: 2 });
+});
+test("a shared clip holds exactly the chosen line", async () => {
+  if (!Blob.prototype.arrayBuffer)
+    // eslint-disable-next-line no-extend-native
+    Blob.prototype.arrayBuffer = function () {
+      return new Promise((done) => {
+        const r = new FileReader();
+        r.onload = () => done(r.result);
+        r.readAsArrayBuffer(this);
+      });
+    };
+  const samples = Float32Array.from({ length: 32000 }, (_, i) => (i >= 8000 && i < 16000 ? 0.5 : 0));
+  const part = await cut(wav(samples), 0.5, 1);
+  const v = new DataView(await part.arrayBuffer());
+  expect(v.getUint32(40, true)).toBe(16000);
+  expect(part.size).toBe(44 + 16000);
+  expect(v.getInt16(44, true)).toBe(16383);
+  expect(v.getInt16(44 + 15998, true)).toBe(16383);
+  await expect(cut(new Blob(["not audio"]), 0, 1)).rejects.toThrow();
+});

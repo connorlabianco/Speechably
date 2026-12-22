@@ -1,0 +1,201 @@
+{
+ "date": "2026-12-22",
+ "version": "tone-1",
+ "final_test_fast_model": {
+  "data": "Expresso ex03, ex04; EmoV-DB bea, jenie, sam (josh: neutral lines only). 651 mismatches, 719 matches. Scored once.",
+  "mismatch_auroc": {
+   "version_2": 0.678,
+   "now": 0.964,
+   "change": 0.285,
+   "ci95": [
+    0.21,
+    0.375
+   ]
+  },
+  "mismatches_flagged": {
+   "version_2": 0.459,
+   "now": 0.712,
+   "change": 0.253,
+   "ci95": [
+    0.17,
+    0.337
+   ]
+  },
+  "neutral_flagged_six_voices": {
+   "version_2": 0.447,
+   "now": 0.064,
+   "change": -0.383,
+   "ci95": [
+    -0.5,
+    -0.257
+   ]
+  },
+  "matches_flagged": {
+   "version_2": 0.184,
+   "now": 0.028,
+   "change": -0.157,
+   "ci95": [
+    -0.259,
+    -0.058
+   ]
+  },
+  "flags_right_10_in_100": {
+   "version_2": 0.102,
+   "now": 0.553,
+   "change": 0.45,
+   "ci95": [
+    0.259,
+    0.871
+   ]
+  },
+  "clean_readers_flagged": {
+   "version_2": 0.435,
+   "now": 0.011
+  },
+  "version_2_accurate_model": {
+   "mismatch_auroc": 0.799,
+   "mismatches_flagged": 0.298,
+   "neutral_flagged_six_voices": 0.294,
+   "clean_readers_flagged": 0.392,
+   "matches_flagged": 0.033
+  }
+ },
+ "spontaneous_speech_mosei": {
+  "clips": 2446,
+  "variation_explained_beyond_words": 0.0021,
+  "ci95": [
+   -0.0014,
+   0.006
+  ],
+  "reading": "no benefit shown"
+ },
+ "flag_strength": {
+  "all": {
+   "right": 0.51,
+   "ci95": [
+    0.33,
+    1.0
+   ]
+  },
+  "strong": {
+   "right": 0.93,
+   "ci95": [
+    0.68,
+    1.0
+   ],
+   "mismatches_covered": 0.11
+  },
+  "possible": {
+   "right": 0.47,
+   "ci95": [
+    0.3,
+    0.96
+   ]
+  },
+  "top_3": {
+   "right": 0.78,
+   "version_2": 0.33
+  },
+  "talks_without_mismatch_showing_a_flag": {
+   "any": 0.56,
+   "strong_only": 0.07
+  }
+ },
+ "browser_model": {
+  "rule": "mean AUROC within 0.01 of full precision, same cutoffs, set before the check",
+  "voice_mib": 113,
+  "passed": true,
+  "full_precision": {
+   "auroc": 0.9638,
+   "by_voice": [
+    0.937,
+    0.953,
+    0.95,
+    0.99,
+    0.989
+   ],
+   "mismatches_flagged": 0.712,
+   "matches_flagged": 0.028,
+   "neutral_flagged_five_voices": 0.077,
+   "clean_readers_flagged": 0.0098
+  },
+  "compressed": {
+   "auroc": 0.9605,
+   "by_voice": [
+    0.938,
+    0.948,
+    0.942,
+    0.988,
+    0.987
+   ],
+   "mismatches_flagged": 0.683,
+   "matches_flagged": 0.024,
+   "neutral_flagged_five_voices": 0.078,
+   "clean_readers_flagged": 0.0098
+  },
+  "label_changes": {
+   "crema_asis_validation": 0.07,
+   "expresso_development": 0.08,
+   "expresso_final": 0.073,
+   "emov_db": 0.066,
+   "librispeech_clean": 0.006
+  },
+  "export_check_40_clips": {
+   "4_bit": {
+    "mib": 113.1,
+    "mean_tone_error": 0.0359
+   },
+   "8_bit": {
+    "mib": 124.1,
+    "mean_tone_error": 0.0068
+   }
+  }
+ },
+ "real_browser": {
+  "machine": "Intel Xeon Gold 6148, 4 cores, headless Chromium, 4 threads",
+  "known_synthetic_lines": {
+   "expected_label": 15,
+   "of": 16,
+   "other": "can't tell"
+  },
+  "speed": [
+   {
+    "recording_s": 29,
+    "total_s": 30.1,
+    "transcribe_s": 11.6,
+    "voice_s": 10.6,
+    "peak_gb": 1.8
+   },
+   {
+    "recording_s": 60,
+    "total_s": 47.4,
+    "transcribe_s": 21.6,
+    "voice_s": 17.4,
+    "peak_gb": 1.9
+   },
+   {
+    "recording_s": 120,
+    "total_s": 79.4,
+    "transcribe_s": 38.7,
+    "voice_s": 31.7,
+    "peak_gb": 1.91
+   }
+  ],
+  "one_thread_120_s_total_s": 161.1
+ },
+ "everyday_meetings_unlabeled": {
+  "lines_with_emotional_words": 983,
+  "speakers": 75,
+  "flagged_now": 0.068,
+  "flagged_version_2": 0.461,
+  "reading": "nobody has rated these lines, so this shows how often each version flags, not which is right",
+  "too_unclear_to_judge": 0.028
+ },
+ "refit_with_training_script": {
+  "score_correlation": 0.996,
+  "development_mean": {
+   "shipped": 0.885,
+   "refit": 0.881
+  }
+ }
+}

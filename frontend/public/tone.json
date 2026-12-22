@@ -1,0 +1,21 @@
+{
+  "version": "tone-1",
+  "words": {
+    "dims": ["valence", "arousal", "dominance"],
+    "mean": [-0.046678, 0.566296, 0.034001],
+    "sd": [1.554522, 1.014804, 0.899172],
+    "coef": [
+      [-3.386517, 0.164016, 3.222501],
+      [0.323138, -0.435659, 0.112521],
+      [0.252333, -0.194389, -0.057945]
+    ],
+    "intercept": [-0.317463, 0.687292, -0.36983]
+  },
+  "mismatch": 0.234128,
+  "strong": 0.879,
+  "match": 0.221106,
+  "min_reliability": 0.35,
+  "min_words": 3,
+  "shown": 3,
+  "_provenance": "Words model fitted on the training speakers of CREMA-ASIS. mismatch: 10% of neutral voices flagged on 14 separate CREMA-ASIS speakers. match: 20% quantile of score size on the same speakers. strong: lowest score at which 80% of flags are right in a simulated talk, on those speakers and two Expresso voices. Set before the final test, 2026-12-21 and 2026-12-22."
+}

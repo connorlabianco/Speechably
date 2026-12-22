@@ -32,6 +32,9 @@ import {
   note,
   flag,
   flagged,
+  extra,
+  level,
+  SHOWN,
   locate,
   subtitles,
   download,
@@ -44,12 +47,14 @@ import Coach from "./Coach";
 
 const colors = {
   "Tone mismatch": "red",
+  "Strong mismatch": "red",
+  "Possible mismatch": "amber",
   "Fast pace": "amber",
   Matched: "green",
   Expressive: "blue",
 };
-function Badge({ r }) {
-  const text = flag(r);
+function Badge({ r, all = true }) {
+  const text = !all && extra(r) ? "Weaker flag" : flag(r);
   return <span className={"badge " + (colors[text] || "gray")}>{text}</span>;
 }
 function Player({ url, duration, rows, audio, time, seek, setTime, stopAt }) {
@@ -240,10 +245,10 @@ function Compare({ line }) {
                 className="meter"
                 key={k}
                 aria-label={
-                  label + " " + k + " " + Math.round(line[k][key] * 100)
+                  label + " " + k + " " + Math.round(level(line, k, key) * 100)
                 }
               >
-                <i style={{ width: 100 * line[k][key] + "%" }} />
+                <i style={{ width: 100 * level(line, k, key) + "%" }} />
               </div>
             ))}
           </div>
@@ -257,6 +262,7 @@ export default function Review({ data, url, id, config, user }) {
   const [review, set] = useState(data),
     { name, duration, rows } = review;
   const first = id ? 0 : Math.max(0, rows.findIndex(flagged));
+  const [all, reveal] = useState(false);
   const [time, setTime] = useState(rows[first].start),
     [index, pick] = useState(first),
     [query, search] = useState(""),
@@ -271,7 +277,8 @@ export default function Review({ data, url, id, config, user }) {
     scroll = useRef(),
     nav = useNavigate();
   const selected = rows[index],
-    marks = rows.filter(flagged),
+    more = rows.filter(extra).length,
+    marks = rows.filter((r) => flagged(r) || (all && extra(r))),
     words = rows.reduce((s, r) => s + count(r.text), 0);
   const current = locate(rows, time);
   useEffect(() => {
@@ -312,11 +319,13 @@ export default function Review({ data, url, id, config, user }) {
     .map((r, i) => ({ r, i }))
     .filter(
       ({ r }) =>
-        (!filter || flagged(r)) &&
+        (!filter || marks.includes(r)) &&
         r.text.toLowerCase().includes(query.trim().toLowerCase()),
     );
   async function update() {
     if (!draft.trim() || busy) return;
+    // Nothing changed, so keep the line's scores as they are.
+    if (draft.trim() === rows[index].text.trim()) return edit(null);
     wait(true);
     tell("");
     try {
@@ -357,7 +366,7 @@ export default function Review({ data, url, id, config, user }) {
   async function sync() {
     if (
       !window.confirm(
-        "Save a copy of this transcript and its scores to your cloud library? Audio stays on this device.",
+        "Save a copy of this transcript and its scores to your cloud library? This does not send any audio.",
       )
     )
       return;
@@ -532,7 +541,7 @@ export default function Review({ data, url, id, config, user }) {
                         >
                           <time>{format(r.start)}</time>
                           <span>{r.text}</span>
-                          <Badge r={r} />
+                          <Badge r={r} all={all} />
                         </button>
                         <button
                           className="icon"
@@ -550,6 +559,13 @@ export default function Review({ data, url, id, config, user }) {
                     )}
                   </div>
                 ))}
+                {more > 0 && (
+                  <button className="quiet" aria-expanded={all} onClick={() => reveal(!all)}>
+                    {all
+                      ? "Show only the top " + SHOWN + " tone flags"
+                      : "Show " + more + " more tone flag" + (more > 1 ? "s" : "") + ", less certain"}
+                  </button>
+                )}
                 {!visible.length && (
                   <p>
                     No matching lines.{" "}
@@ -697,7 +713,7 @@ function Analysis({ review, choose, index }) {
           <time>{format(r.start)}</time>
           <div>
             {(dim === "pace" ? ["pace"] : ["voice", "words"]).map((k) => {
-              const val = k === "pace" ? pace(r) : r[k]?.[dim];
+              const val = k === "pace" ? pace(r) : level(r, k, dim);
               return (
                 <div className="meter" key={k}>
                   <i
@@ -738,7 +754,11 @@ function Analysis({ review, choose, index }) {
         <pre>
           {JSON.stringify(
             {
-              probability: rows[index].p_incongruent,
+              outcome: rows[index].outcome,
+              mismatchScore: rows[index].mismatch_score,
+              voiceTone: rows[index].tone,
+              wordsTone: rows[index].word_tone,
+              earlierVersion: rows[index].status,
               voiceReliability: rows[index].voice_reliability,
               residuals: rows[index].residual_z,
             },

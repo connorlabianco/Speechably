@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify, base64url } from "jose";
+import { route, features, expire } from "./study.mjs";
 const jwks = createRemoteJWKSet(
   new URL("https://www.googleapis.com/oauth2/v3/certs"),
 );
@@ -150,9 +151,15 @@ function clean(r) {
       "residual_z",
       "voice_reliability",
       "p_incongruent",
+      "tone",
+      "word_tone",
+      "outcome",
+      "strength",
+      "mismatch_score",
+      "rank",
     ]) {
-      if (key === "status") {
-        if (typeof x.status === "string") row.status = x.status;
+      if (["status", "outcome", "strength"].includes(key)) {
+        if (typeof x[key] === "string") row[key] = x[key].slice(0, 30);
         continue;
       }
       if (key === "conflict") {
@@ -196,7 +203,10 @@ export async function handle(req, env) {
       mode: enabled ? "both" : "guest",
       edge: true,
       google_enabled: enabled,
+      ...features(env),
     });
+  if (path === "/share" || path === "/study" || path.startsWith("/study/"))
+    return route(req, env, path, { json, error });
   if (method === "GET" && ["/login", "/authorize"].includes(path))
     return enabled
       ? google(req, env, url)
@@ -298,5 +308,8 @@ export default {
     } catch {
       return error("Service unavailable. Try again.", 503);
     }
+  },
+  async scheduled(event, env) {
+    await expire(env);
   },
 };

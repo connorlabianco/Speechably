@@ -29,12 +29,12 @@ window.run = async (name, rows = null) => {
   return done(await phase({ buffer: x, rows, forceCPU: true }, log, t0), t0, log);
 };
 // The app's flow (src/studio/inference.js run()): transcribe in one worker, end it, score in another.
-window.run2 = async (name, fast = false) => {
+window.run2 = async (name) => {
   const x = wav(await (await fetch("/audio/" + name)).arrayBuffer());
   const t0 = performance.now(), log = [];
   const heard = await phase({ buffer: x.slice(), transcribeOnly: true, forceCPU: true }, log, t0);
   if (heard.error) return done(heard, t0, log);
-  const r = await phase({ buffer: x, rows: heard.rows, forceCPU: true, fast }, log, t0);
+  const r = await phase({ buffer: x, rows: heard.rows, forceCPU: true }, log, t0);
   return done({ ...r, device: heard.device, timings: { ...heard.timings, ...r.timings } }, t0, log);
 };
 window.ready = true;

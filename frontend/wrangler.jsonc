@@ -1,19 +1,32 @@
 {
-  "name":"speechably",
-  "compatibility_date":"2025-11-15",
-  "main":"edge/worker.mjs",
-  "assets":{"directory":"./build","binding":"ASSETS","not_found_handling":"single-page-application","run_worker_first":["/api/*"]},
-  "d1_databases":[{"binding":"DB","database_name":"speechably-local","database_id":"00000000-0000-0000-0000-000000000000","migrations_dir":"migrations"}],
-  "observability":{"enabled":false},
-  "workers_dev":false,
-  "preview_urls":false,
-  "env":{
-    "production":{
-      "name":"speechably",
-      "workers_dev":true,
-      "preview_urls":false,
-      "observability":{"enabled":true},
-      "d1_databases":[{"binding":"DB","database_name":"speechably","database_id":"d260032a-0258-4c61-8d17-47602c3b4655","migrations_dir":"migrations"}]
+  "name": "speechably",
+  "compatibility_date": "2025-11-15",
+  "main": "edge/worker.mjs",
+  "assets": {"directory": "./build", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"]},
+  // STUDY: "off", "aa" (both groups get the same page, to check the setup), "pilot" or "main".
+  // SHARING: "off" or "on". Read docs/STUDY.md before changing either. These two lines are for local runs;
+  // the live site's are under env.production.
+  "vars": {"STUDY": "off", "SHARING": "off"},
+  "d1_databases": [{"binding": "DB", "database_name": "speechably-local", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations"}],
+  "r2_buckets": [{"binding": "VOICES", "bucket_name": "speechably-voices-local"}],
+  "ratelimits": [{"name": "LIMITER", "namespace_id": "4101", "simple": {"limit": 60, "period": 60}}],
+  "observability": {"enabled": false},
+  "workers_dev": false,
+  "preview_urls": false,
+  "env": {
+    "production": {
+      "name": "speechably",
+      "workers_dev": true,
+      "preview_urls": false,
+      // Error logs only. Per-request logs would keep visitors' network addresses.
+      "observability": {"enabled": true, "logs": {"invocation_logs": false}},
+      "vars": {"STUDY": "pilot", "SHARING": "on"},
+      "d1_databases": [{"binding": "DB", "database_name": "speechably", "database_id": "d260032a-0258-4c61-8d17-47602c3b4655", "migrations_dir": "migrations"}],
+      // Voice sharing. Create the bucket before the first deploy: npx wrangler@4 r2 bucket create speechably-voices
+      // The daily job deletes clips that have reached their end date.
+      "r2_buckets": [{"binding": "VOICES", "bucket_name": "speechably-voices"}],
+      "triggers": {"crons": ["17 9 * * *"]},
+      "ratelimits": [{"name": "LIMITER", "namespace_id": "4101", "simple": {"limit": 60, "period": 60}}]
     }
   }
 }

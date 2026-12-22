@@ -36,12 +36,16 @@ import {
   logout,
 } from "../services/api";
 import { setGeminiKey, getGeminiKey } from "../services/geminiKey";
-import { normalize, demo, pace, count, format, flagged } from "./review";
+import { normalize, demo, pace, count, format, flagged, MODEL } from "./review";
 import { list, save, remove, load } from "./storage";
-import { run, prefetch, voiceChoice, setVoiceChoice, fastVoice } from "./inference";
+import { run, prefetch } from "./inference";
 import Review from "./Workspace";
 import Coach, { Recorder } from "./Coach";
 import { PracticeHistory, Conversation } from "./Conversations";
+import { Tutorial, Finished, Notice, OwnCheck, ShareChoice, planCheck } from "./Listen";
+import { join, event, session, enrolled, leave, logTalk } from "./study";
+import { choice, agreed, decide, removeAll } from "./sharing";
+import Privacy from "./Privacy";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/manrope/index.css";
 import "./studio.css";
@@ -63,7 +67,7 @@ function Studio() {
   const loc = useLocation();
   useEffect(() => {
     getAuthConfig().then((c) => {
-      configure(c || {});
+      configure({ study: null, sharing: false, ...c });
       if (c?.mode) getCurrentUser().then(setUser);
     });
   }, []);
@@ -90,7 +94,7 @@ function Studio() {
                 to={url}
                 className={({ isActive }) =>
                   isActive ||
-                  (url === "/" && loc.pathname.startsWith("/analysis"))
+                  (url === "/" && /^\/(analysis|sample)/.test(loc.pathname))
                     ? "active"
                     : ""
                 }
@@ -118,12 +122,9 @@ function Studio() {
       </header>
       <main>
         <Routes>
-          <Route
-            path="/"
-            element={
-              <Review key="demo" data={demo} url="/sample.mp3" {...props} />
-            }
-          />
+          <Route path="/" element={<Home {...props} />} />
+          <Route path="/sample" element={<Sample {...props} />} />
+          <Route path="/privacy" element={<Privacy {...props} />} />
           <Route path="/new" element={<New {...props} />} />
           <Route path="/analysis/:id" element={<Saved {...props} />} />
           <Route path="/history" element={<Library {...props} />} />
@@ -137,12 +138,15 @@ function Studio() {
             path="*"
             element={
               <p>
-                Page unavailable. <Link to="/">Return to the sample</Link>
+                Page unavailable. <Link to="/sample">Open the sample</Link>
               </p>
             }
           />
         </Routes>
       </main>
+      <footer>
+        <Link to="/privacy">Privacy</Link>
+      </footer>
     </>
   );
 }
@@ -153,9 +157,54 @@ export default function App() {
     </BrowserRouter>
   );
 }
+// Held in memory, so the player can open at the flagged line even where the host does not serve ranges.
+function Sample(props) {
+  const [url, set] = useState();
+  useEffect(() => {
+    let active = true,
+      made;
+    fetch("/sample.mp3")
+      .then((r) => (r.ok ? r.blob() : Promise.reject()))
+      .then((b) => {
+        if (active) set((made = URL.createObjectURL(b)));
+      })
+      .catch(() => active && set("/sample.mp3"));
+    return () => {
+      active = false;
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, []);
+  return url ? <Review key="demo" data={demo} url={url} {...props} /> : <p>Opening the sample…</p>;
+}
+// While a study runs, half of new visitors get the listening tutorial and half the sample review.
+function Home(props) {
+  const { config } = props;
+  const [view, show] = useState(null);
+  useEffect(() => {
+    if (config.study === undefined) return; // settings still loading
+    let active = true;
+    join(config.study).then((s) => {
+      if (active) show(s?.clips && !s.finished ? s : "sample");
+    });
+    return () => {
+      active = false;
+    };
+  }, [config]);
+  if (!view) return <p>Loading…</p>;
+  if (view === "finished") return <Finished />;
+  if (view === "sample")
+    return (
+      <>
+        {config.study && <Notice />}
+        <Sample {...props} />
+      </>
+    );
+  return <Tutorial study={view} version={MODEL} onDone={(skipped) => show(skipped ? "sample" : "finished")} />;
+}
 function Saved(props) {
   const { id } = useParams(),
     [record, set] = useState(),
+    [unshared, warn] = useState(""),
     [error, fail] = useState("");
   useEffect(() => {
     let active = true,
@@ -181,14 +230,61 @@ function Saved(props) {
       if (url) URL.revokeObjectURL(url);
     };
   }, [id]);
-  return error ? (
-    <p role="alert">
-      {error} <Link to="/history">Library</Link>
-    </p>
-  ) : record ? (
-    <Review key={id} id={id} {...record} {...props} />
-  ) : (
-    <p>Opening review…</p>
+  // Lines are rated once, before any label is seen. If that is not possible for this review, the
+  // results are shown and it is never asked for later.
+  const { config } = props;
+  const loaded = config.study !== undefined;
+  const pending = record?.data.check;
+  const wanted = pending && record.url && ((config.study && session()?.session) || (config.sharing && agreed()));
+  useEffect(() => {
+    // A plan that can no longer run (they left the study, say) ends here, since the labels now show.
+    if (!loaded || !pending || (pending.cards && wanted)) return;
+    const plan = wanted ? planCheck(record.data.rows, config.study) : { cards: [] };
+    if (wanted && config.study) logTalk(plan.talk, record.data.rows, record.data.version || MODEL);
+    keep(plan.cards.length ? plan : false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, pending, wanted]);
+  function keep(check) {
+    const data = { ...record.data, check };
+    save(id, data).catch(() => {});
+    set({ ...record, data });
+  }
+  if (error)
+    return (
+      <p role="alert">
+        {error} <Link to="/history">Library</Link>
+      </p>
+    );
+  if (!record || (pending && (!loaded || !pending.cards))) return <p>Opening review…</p>;
+  if (pending && wanted)
+    return (
+      <OwnCheck
+        rows={record.data.rows}
+        url={record.url}
+        config={config}
+        version={record.data.version || MODEL}
+        plan={pending}
+        onStep={keep}
+        onDone={(failed) => {
+          if (failed)
+            warn(
+              failed === 1
+                ? "One line could not be shared. Nothing was saved for it."
+                : failed + " lines could not be shared. Nothing was saved for them.",
+            );
+          keep(false);
+        }}
+      />
+    );
+  return (
+    <>
+      {unshared && (
+        <p className="notice" role="status">
+          {unshared}
+        </p>
+      )}
+      <Review key={id} id={id} {...record} {...props} />
+    </>
   );
 }
 function New({ config, user, setUser }) {
@@ -199,8 +295,7 @@ function New({ config, user, setUser }) {
     [busy, update] = useState(""),
     [error, fail] = useState(""),
     [ready, check] = useState(false),
-    [fastReady, checkFast] = useState(false),
-    [voiceModel, pickVoice] = useState(voiceChoice),
+    [shared, share] = useState(choice),
     [models, status] = useState();
   const [recording, record] = useState(false);
   const abort = useRef();
@@ -212,10 +307,6 @@ function New({ config, user, setUser }) {
     )
       .then((data) => check(data.every((m) => m?.parts?.length)))
       .catch(() => check(false));
-    fetch("/models/voice-fast.json")
-      .then((r) => r.json())
-      .then((m) => checkFast(!!m?.parts?.length))
-      .catch(() => checkFast(false));
     if (config.mode && !config.edge)
       apiFetch("/models")
         .then(status)
@@ -225,8 +316,8 @@ function New({ config, user, setUser }) {
   // Start downloading the models while the user picks or records a file.
   useEffect(() => {
     if (ready && mode === "local")
-      prefetch({ fast: fastReady && fastVoice(voiceModel), offline: !!config.offline });
-  }, [ready, fastReady, mode, voiceModel, config.offline]);
+      prefetch({ offline: !!config.offline });
+  }, [ready, mode, config.offline]);
   useEffect(() => {
     if (!busy) return;
     const warn = (e) => {
@@ -240,6 +331,7 @@ function New({ config, user, setUser }) {
     if (abort.current || !file) return;
     const controller = new AbortController();
     abort.current = controller;
+    event("analysis_started");
     update("Preparing recording");
     fail("");
     try {
@@ -254,7 +346,6 @@ function New({ config, user, setUser }) {
         key = crypto.randomUUID();
       if (mode === "local") {
         const result = await run(file, update, null, controller.signal, {
-          fast: fastReady && fastVoice(voiceModel),
           offline: !!config.offline,
         });
         review = {
@@ -263,10 +354,11 @@ function New({ config, user, setUser }) {
             duration: result.duration,
             engine:
               "Browser · " +
-              result.device +
-              (result.voiceModel === "fast" ? " · fast voice model" : ""),
+              result.device,
             transcription_data: result.rows,
+            version: result.version,
           }),
+          check: result.rows.some((r) => r.outcome),
           warnings: result.warnings || [],
           elapsedMs: result.elapsedMs,
         };
@@ -286,6 +378,7 @@ function New({ config, user, setUser }) {
       }
       if (controller.signal.aborted) return;
       await save(key, review, media);
+      event("analysis_done");
       nav("/analysis/" + key);
     } catch (e) {
       fail(
@@ -302,6 +395,7 @@ function New({ config, user, setUser }) {
     <section className="narrow">
       <h1>New recording</h1>
       <p>Upload a talk or record a short rehearsal in English.</p>
+      {config.sharing && !shared && <ShareChoice onDecide={share} />}
       <article>
         <fieldset disabled={!!busy}>
           <label
@@ -334,28 +428,12 @@ function New({ config, user, setUser }) {
               <option value="server">Python server</option>
             )}
           </select>
-          {mode === "local" && ready && fastReady && (
-            <>
-              <h3>Voice model</h3>
-              <select
-                aria-label="Voice model"
-                value={voiceModel}
-                onChange={(e) => {
-                  setVoiceChoice(e.target.value);
-                  pickVoice(e.target.value);
-                }}
-              >
-                <option value="auto">
-                  Automatic · {fastVoice("auto") ? "fast" : "accurate"} on this device
-                </option>
-                <option value="standard">Accurate · closest to the server, slower</option>
-                <option value="fast">Fast · about a third quicker, smaller download</option>
-              </select>
-            </>
-          )}
           {mode === "local" ? (
             <p>
-              <LockKeyhole /> Audio stays on this device.{" "}
+              <LockKeyhole />{" "}
+              {config.sharing && agreed()
+                ? "Only lines you rate are shared. The rest of your audio stays on this device."
+                : "Audio stays on this device."}{" "}
               {config.offline
                 ? "Whisper is installed locally."
                 : "First use downloads Whisper from Hugging Face."}{" "}
@@ -392,7 +470,7 @@ function New({ config, user, setUser }) {
         {error && <p role="alert">{error}</p>}
       </article>
       <p>
-        <Link to="/">Explore the sample without downloading models</Link>
+        <Link to="/sample">Explore the sample without downloading models</Link>
       </p>
     </section>
   );
@@ -507,7 +585,7 @@ function Library({ user, config }) {
                 {new Date(r.date).toLocaleDateString()} ·{" "}
                 {r.cloud ? "Cloud" : r.server ? "Server" : "This device"} ·{" "}
                 {format(r.duration)} · {rate(r)} wpm{" "}
-                {r.rows && " · " + r.rows.filter(flagged).length + " to review"}
+                {r.rows && (r.check ? " · ready to open" : " · " + r.rows.filter(flagged).length + " to review")}
               </small>
             </Link>
             <button aria-label={"Delete " + r.name} onClick={() => discard(r)}>
@@ -576,6 +654,7 @@ function Settings({ user, config, setUser }) {
           </div>
         )}
       </article>
+      <DataChoices config={config} />
       <article>
         <h2>
           <Settings2 /> Gemini coaching
@@ -616,8 +695,85 @@ function Settings({ user, config, setUser }) {
           </button>
         </div>
       </article>
-      <p role="status">{msg}</p>
+      {msg && <p role="status">{msg}</p>}
     </section>
+  );
+}
+// Shown while a study or sharing runs, and afterwards to anyone who took part, so they can still leave.
+function DataChoices({ config }) {
+  const [mine, set] = useState(choice),
+    [taking, count] = useState(enrolled),
+    [code, type] = useState(""),
+    [msg, say] = useState("");
+  if (!config.shared_clips && !config.study && !mine?.donor && !taking) return null;
+  function stop() {
+    try {
+      set(decide("no"));
+    } catch (e) {
+      set(choice());
+      say(e.message);
+    }
+  }
+  async function erase(donor) {
+    if (!window.confirm("Delete every clip shared with this code? This cannot be undone.")) return;
+    try {
+      const n = await removeAll(donor);
+      if (!donor || donor === mine?.donor) stop();
+      say(n + (n === 1 ? " clip" : " clips") + " deleted");
+    } catch (e) {
+      say(e.message);
+    }
+  }
+  return (
+    <article>
+      <h2>
+        <LockKeyhole /> Your data choices
+      </h2>
+      {(config.shared_clips || mine?.donor) && (
+        <>
+          <p>
+            Voice sharing is <b>{config.sharing && agreed() ? "on: lines you rate are shared" : "off"}</b>.
+            {mine?.donor && " Keep this code to delete your clips from another browser:"}
+          </p>
+          {mine?.donor && <input readOnly aria-label="Your deletion code" value={mine.donor} />}
+          <div className="row">
+            {agreed() ? (
+              <button onClick={() => stop()}>Stop sharing</button>
+            ) : null}
+            {mine?.donor && <button onClick={() => erase()}>Delete my shared clips</button>}
+          </div>
+          {config.sharing && !agreed() && <ShareChoice onDecide={set} />}
+          <label>
+            Delete with a code from another browser
+            <input value={code} autoComplete="off" onChange={(e) => type(e.target.value.trim())} />
+          </label>
+          <button disabled={!code} onClick={() => erase(code)}>
+            Delete those clips
+          </button>
+        </>
+      )}
+      {taking && (
+        <>
+          <p>You are counted in our page test under a random code.</p>
+          <button
+            onClick={() =>
+              leave()
+                .then(() => {
+                  count(false);
+                  say("Your study answers were deleted");
+                })
+                .catch((e) => say(e.message))
+            }
+          >
+            Leave and delete my answers
+          </button>
+        </>
+      )}
+      <p>
+        <Link to="/privacy">Privacy</Link>
+      </p>
+      {msg && <p role="status">{msg}</p>}
+    </article>
   );
 }
 function Practice() {

@@ -1,24 +1,3 @@
-// Voice model choice. "fast" is the distilled WavLM-base-plus (voice stage ~2.7x faster, 106 MiB);
-// "standard" is WavLM-large, which matches the Python server most closely. "auto" picks fast on
-// devices with little memory or few cores.
-const CHOICE = "speechably.voiceModel";
-export function voiceChoice() {
-  try {
-    return localStorage.getItem(CHOICE) || "auto";
-  } catch {
-    return "auto";
-  }
-}
-export function setVoiceChoice(value) {
-  try {
-    localStorage.setItem(CHOICE, value);
-  } catch {}
-}
-export function fastVoice(choice = voiceChoice()) {
-  if (choice !== "auto") return choice === "fast";
-  return (navigator.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4;
-}
-
 // Background download: Whisper's files into Transformers.js's own cache (online only), then the model
 // pack parts, each checked against its SHA-256 and kept in the Cache API store the worker reads.
 // Started when the studio opens, so it overlaps with choosing a file; the pack download also
@@ -44,8 +23,8 @@ async function whisperFiles(offline) {
     listener?.("Downloading Whisper · " + Math.round(((i + 1) / WHISPER_FILES.length) * 100) + "%");
   }
 }
-async function packFiles(fast) {
-  const packs = (await Promise.all(["/models/text.json", fast ? "/models/voice-fast.json" : "/models/voice.json"].map(json)))
+async function packFiles() {
+  const packs = (await Promise.all(["/models/text.json", "/models/voice.json"].map(json)))
     .filter((m) => m?.parts?.length);
   const store = await caches.open("speechably-v1");
   const parts = packs.flatMap((m) => m.parts);
@@ -61,13 +40,19 @@ async function packFiles(fast) {
     done += part.bytes;
     listener?.("Downloading voice and text models · " + Math.round((done / total) * 100) + "%");
   }
+  // Drop parts of earlier versions, so a returning visitor does not keep an old model as well.
+  if (packs.length === 2) {
+    const current = new Set(parts.map((p) => "/models/" + p.file));
+    for (const old of await store.keys())
+      if (!current.has(new URL(old.url).pathname)) await store.delete(old);
+  }
 }
-export function prefetch({ fast = fastVoice(), offline = false } = {}) {
-  const key = fast + "/" + offline;
+export function prefetch({ offline = false } = {}) {
+  const key = String(offline);
   if (!warming[key]) {
     const usable = !navigator.connection?.saveData && typeof caches !== "undefined";
     const whisper = usable ? whisperFiles(offline).catch(() => {}) : Promise.resolve();
-    const packs = usable ? whisper.then(() => packFiles(fast)).catch(() => {}) : Promise.resolve();
+    const packs = usable ? whisper.then(() => packFiles()).catch(() => {}) : Promise.resolve();
     warming[key] = { whisper, packs };
   }
   return warming[key];
@@ -95,7 +80,7 @@ export function wav(samples, rate = 16000) {
   return new Blob([out], { type: "audio/wav" });
 }
 
-export async function run(file, update, rows, signal, { fast = fastVoice(), offline = false } = {}) {
+export async function run(file, update, rows, signal, { offline = false } = {}) {
   let buffer;
   if (file) {
     update("Decoding audio");
@@ -123,7 +108,7 @@ export async function run(file, update, rows, signal, { fast = fastVoice(), offl
     const playback = wav(buffer);
     // Wait for a download in progress rather than fetch the same files twice: Whisper before the
     // first worker, the pack before the second (it keeps downloading while Whisper transcribes).
-    const ready = prefetch({ fast, offline });
+    const ready = prefetch({ offline });
     listener = update;
     try {
       await ready.whisper;
@@ -134,7 +119,7 @@ export async function run(file, update, rows, signal, { fast = fastVoice(), offl
       listener = update;
       await ready.packs;
       signal?.throwIfAborted();
-      const scored = await phase({ buffer, rows: heard.rows, fast }, update, signal);
+      const scored = await phase({ buffer, rows: heard.rows }, update, signal);
       return {
         ...scored,
         device: heard.device,

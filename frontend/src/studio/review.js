@@ -26,20 +26,30 @@ export const subtitles = (rows) =>
       [i + 1, stamp(r.start) + " --> " + stamp(r.end), r.text, ""].join("\n"),
     )
     .join("\n");
+export const MODEL = "tone-1"; // the version in public/tone.json
+export const SHOWN = 3; // tone flags shown at first; the rest are behind "Show more"
+const OUTCOMES = { match: "Matched", neutral: "Neutral voice", unsure: "Can't tell" };
+// Reviews saved by an earlier version carry only a status.
+const LEGACY = { incongruent: "Tone mismatch", uncertain: "Uncertain", voice_adds: "Expressive", congruent: "Matched" };
 export const flag = (r) =>
-  r.status === "incongruent"
-    ? "Tone mismatch"
-    : pace(r) > 180
-      ? "Fast pace"
-      : r.status === "uncertain"
-        ? "Uncertain"
-        : r.status === "voice_adds"
-          ? "Expressive"
-          : r.status === "congruent"
-            ? "Matched"
-            : "Pace only";
+  r.outcome === "mismatch"
+    ? r.strength === "strong"
+      ? "Strong mismatch"
+      : "Possible mismatch"
+    : !r.outcome && r.status === "incongruent"
+      ? "Tone mismatch"
+      : pace(r) > 180
+        ? "Fast pace"
+        : OUTCOMES[r.outcome] || LEGACY[r.status] || "Pace only";
+export const extra = (r) => r.outcome === "mismatch" && r.rank >= SHOWN;
 export const flagged = (r) =>
-  ["Tone mismatch", "Fast pace", "Uncertain"].includes(flag(r));
+  !extra(r) && ["Strong mismatch", "Possible mismatch", "Tone mismatch", "Fast pace", "Uncertain"].includes(flag(r));
+// Bar lengths, 0 to 1. Positivity comes from the same scores as the label, so the two always agree.
+export const level = (r, channel, dim) => {
+  const tone = channel === "voice" ? r.tone : r.word_tone;
+  if (dim === "valence" && tone) return 0.5 + 0.5 * (tone.happy - tone.unhappy);
+  return r[channel]?.[dim];
+};
 export function normalize(a) {
   const rows = a.affect?.utterances?.length
     ? a.affect.utterances
@@ -53,6 +63,7 @@ export function normalize(a) {
     warnings: a.affect?.warnings || [],
     date: a.created_at || new Date().toISOString(),
     engine: a.engine || "Server",
+    version: a.version,
   };
 }
 const score = (valence, arousal, dominance) => ({
@@ -76,6 +87,8 @@ export const demo = normalize({
       0.64,
     ),
     status: i === 2 ? "incongruent" : "congruent",
+    outcome: ["match", "neutral", "mismatch", "match", "match", "match", "match"][i],
+    ...(i === 2 && { strength: "strong", rank: 0 }),
     conflict:
       i === 2
         ? {
@@ -86,14 +99,25 @@ export const demo = normalize({
   })),
 });
 export function note(r) {
-  if (r.conflict) return r.conflict.message;
+  if (r.conflict)
+    return r.strength === "possible"
+      ? r.conflict.message + " This is a weaker signal, so trust your ear."
+      : r.conflict.message;
   if (pace(r) > 180)
     return "Pause before your most important number or phrase. Give listeners a moment to take it in.";
-  if (r.status === "uncertain")
+  if (r.outcome === "unsure" || (!r.outcome && r.status === "uncertain"))
     return "There is too little evidence to judge tone here. Listen to the surrounding sentences before changing your delivery.";
   if (pace(r) < 100)
     return "Listen for a long pause. If it feels accidental, connect the two thoughts and try the line again.";
-  if (r.status === "congruent")
+  if (r.outcome === "neutral") {
+    const lean = r.word_tone ? r.word_tone.happy - r.word_tone.unhappy : 0;
+    if (lean >= 0.5)
+      return "Your words are positive, but your voice sounds neutral. If you mean it, let the good news lift your voice.";
+    if (lean <= -0.5)
+      return "Your words are serious and your voice sounds even. That can work. Slow down if you want the weight to land.";
+    return "Your voice sounds neutral here. That suits a plain statement. If this line matters, stress the one word people should remember.";
+  }
+  if (r.outcome === "match" || (!r.outcome && r.status === "congruent"))
     return "Your tone fits the words here. Keep this rhythm and give the last word room to land.";
   return "Emphasize one key word, then listen for a natural pause at the end of this thought.";
 }

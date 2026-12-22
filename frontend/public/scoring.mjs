@@ -1,6 +1,7 @@
 // Model-side steps of the Python pipeline (acoustic_model.py, text_affect.py, pipeline.py), shared by
 // the browser worker and the Node parity check. Model calls are injected, so this file has no runtime.
 import { SR, detectSpeech, buildUtterances, utteranceProsody } from "./audio.mjs";
+import { TONES } from "./tone.mjs";
 
 const clip01 = (x) => Math.min(1, Math.max(0, x));
 const round = (x, d) => Math.round(x * 10 ** d) / 10 ** d;
@@ -27,9 +28,11 @@ export function wordsFromZ(z, dims, text) {
 }
 
 // acoustic_model.predict_windows: windows under 0.3 s are skipped, shorter than 0.5 s are zero-padded,
-// each window's scores are clipped to [0, 1], and the windows are averaged by duration.
-export async function voiceForWindows(runVoice, audio, windows, dims) {
+// each window's scores are clipped to [0, 1], and the windows are averaged by duration. A voice model
+// with a tone output returns { vad, tone }; its three probabilities are averaged the same way.
+export async function scoreWindows(runVoice, audio, windows, dims) {
   const preds = [],
+    tones = [],
     weights = [];
   for (const [s, e] of windows) {
     const clip = audio.subarray(Math.trunc(s * SR), Math.trunc(e * SR));
@@ -39,16 +42,21 @@ export async function voiceForWindows(runVoice, audio, windows, dims) {
       x = new Float32Array(Math.trunc(0.5 * SR));
       x.set(clip);
     }
-    const y = await runVoice(x);
+    const out = await runVoice(x);
+    const y = out.vad ?? out;
+    if (out.tone) tones.push(out.tone);
     preds.push(Object.fromEntries(dims.map((d, i) => [d, clip01(y[i])])));
     weights.push(e - s);
   }
-  if (!preds.length) return null;
+  if (!preds.length) return { voice: null, tone: null };
   const total = weights.reduce((a, b) => a + b, 0);
-  return Object.fromEntries(
-    dims.map((d) => [d, round(preds.reduce((a, p, i) => a + (p[d] * weights[i]) / total, 0), 4)]),
-  );
+  const mean = (list, k) => round(list.reduce((a, p, i) => a + (p[k] * weights[i]) / total, 0), 4);
+  return {
+    voice: Object.fromEntries(dims.map((d) => [d, mean(preds, d)])),
+    tone: tones.length === preds.length ? Object.fromEntries(TONES.map((t, i) => [t, mean(tones, i)])) : null,
+  };
 }
+export const voiceForWindows = async (...args) => (await scoreWindows(...args)).voice;
 
 // Transcript rows (Whisper chunks) + audio -> the records pipeline.analyze_upload hands to fusion.
 export async function scoreAudio({ audio, rows, runVoice, voiceDims, runText, textDims, progress = () => {} }) {
@@ -58,7 +66,7 @@ export async function scoreAudio({ audio, rows, runVoice, voiceDims, runText, te
   const records = [];
   for (const [i, u] of utterances.entries()) {
     progress("Analyzing voice · " + (i + 1) + " / " + utterances.length);
-    const voice = await voiceForWindows(runVoice, audio, u.windows.length ? u.windows : [[u.start, u.end]], voiceDims);
+    const { voice, tone } = await scoreWindows(runVoice, audio, u.windows.length ? u.windows : [[u.start, u.end]], voiceDims);
     const n = wordCount(u.text);
     records.push({
       start: round(u.start, 2),
@@ -68,6 +76,7 @@ export async function scoreAudio({ audio, rows, runVoice, voiceDims, runText, te
       wps: round(n / Math.max(u.end - u.start, 1e-3), 2),
       windows: u.windows,
       voice_raw: voice || {},
+      ...(tone && { tone }),
       prosody: utteranceProsody(audio, vad, u.start, u.end),
     });
   }
