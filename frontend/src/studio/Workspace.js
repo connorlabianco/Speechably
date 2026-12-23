@@ -44,6 +44,8 @@ import { save, peaks } from "./storage";
 import { apiFetch } from "../services/api";
 import { run } from "./inference";
 import Coach from "./Coach";
+import Feedback from "./Feedback";
+import { canReact, feedbackLabel } from "./study";
 
 const colors = {
   "Tone mismatch": "red",
@@ -272,6 +274,7 @@ export default function Review({ data, url, id, config, user }) {
     [busy, wait] = useState(false),
     [message, tell] = useState("");
   const audio = useRef(),
+    played = useRef(new Set()),
     stopAt = useRef(Infinity),
     menu = useRef(),
     scroll = useRef(),
@@ -283,6 +286,7 @@ export default function Review({ data, url, id, config, user }) {
   const current = locate(rows, time);
   useEffect(() => {
     if (current >= 0 && draft === null) pick(current);
+    if (current >= 0 && audio.current && !audio.current.paused) played.current.add(current);
     if (!audio.current?.paused && scroll.current) {
       const list = scroll.current,
         item = list.querySelector('[data-index="' + current + '"]');
@@ -313,7 +317,16 @@ export default function Review({ data, url, id, config, user }) {
     if (draft !== null) return;
     if (!play) audio.current?.pause();
     pick(i);
+    if (play) played.current.add(i);
     seek(rows[i].start, play, play ? rows[i].end : Infinity);
+  }
+  // Kept with the review on this device, so a reaction still shows after a reload.
+  function remember(i, reaction) {
+    set((now) => {
+      const next = { ...now, feedback: { ...now.feedback, [i]: reaction } };
+      save(id, next).catch(() => {});
+      return next;
+    });
   }
   const visible = rows
     .map((r, i) => ({ r, i }))
@@ -338,6 +351,7 @@ export default function Review({ data, url, id, config, user }) {
         rows: change.rows,
         summary: null,
         warnings: change.warnings || [],
+        feedback: { ...review.feedback, [index]: undefined },
       };
       if (!id || id.startsWith("cloud-") || /^\d+$/.test(id)) {
         const key = crypto.randomUUID();
@@ -372,7 +386,10 @@ export default function Review({ data, url, id, config, user }) {
       return;
     wait(true);
     try {
-      await apiFetch("/reviews", { method: "POST", json: review });
+      await apiFetch("/reviews", {
+        method: "POST",
+        json: { ...review, feedback: undefined },
+      });
       tell("Saved to your cloud library.");
     } catch (e) {
       tell(e.message);
@@ -633,6 +650,16 @@ export default function Review({ data, url, id, config, user }) {
                 Practice
               </Link>
             </div>
+            {url && canReact(config, id) && feedbackLabel(selected) && (
+              <Feedback
+                key={index}
+                line={selected}
+                version={review.version}
+                saved={review.feedback?.[index]}
+                played={() => played.current.has(index)}
+                onSave={(reaction) => remember(index, reaction)}
+              />
+            )}
             <hr />
             <div className="pair">
               <h3>Voice vs. words</h3>

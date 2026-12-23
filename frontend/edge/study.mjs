@@ -11,6 +11,15 @@ const DONOR_CLIPS = 200;
 const TOTAL_BYTES = 8e9; // stay inside the 10 GB free tier
 const DAY_CLIPS = 500; // for the whole site, so nobody can fill the bucket quickly
 const ANSWERS = ["fits", "off", "unsure"];
+// A reaction to a label: thumbs for a claim, and what the person heard after a thumbs down on match or
+// mismatch. "Can't tell" makes no claim, so it takes only what they heard.
+const LABELS = { strong: true, possible: true, match: true, neutral: false, fast: false, unsure: null };
+const reaction = ({ label, vote, heard }) => {
+  if (!Object.hasOwn(LABELS, label)) return false;
+  if (LABELS[label] === null) return vote == null && ANSWERS.includes(heard);
+  return ["agree", "disagree"].includes(vote) &&
+    (heard == null || (LABELS[label] && vote === "disagree" && ANSWERS.includes(heard)));
+};
 const EVENTS = ["tutorial_done", "tutorial_skipped", "analysis_started", "analysis_done", "check_shown", "check_done", "check_skipped"];
 
 // What the models measured on a person's own line, and what a whole recording contained. Every field is a
@@ -124,6 +133,22 @@ async function study(req, env, path, phase, json, error) {
       "INSERT INTO talks(trial,talk,created,version,counts) SELECT ?,?,?,?,? WHERE (SELECT count(*) FROM talks WHERE trial=?)<60 ON CONFLICT DO NOTHING",
       trial.id, data.talk, Date.now(), data.version, counts, trial.id).run();
     return json({ ok: true });
+  }
+  if (path === "/study/feedback") {
+    if (!isCode(data.line) || !reaction(data) || typeof data.played !== "boolean" || !unit(data.score) ||
+      !(data.seconds > 0 && data.seconds <= 600) || !isVersion(data.version))
+      return error("Invalid feedback");
+    const now = Date.now();
+    // Changing one's mind updates the same row.
+    const saved = await run(env,
+      `INSERT INTO feedback(trial,line,label,vote,heard,played,score,seconds,signals,version,created,changed)
+       SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT count(*) FROM feedback WHERE trial=?)<500
+         OR EXISTS (SELECT 1 FROM feedback WHERE trial=? AND line=?)
+       ON CONFLICT(trial,line) DO UPDATE SET label=excluded.label, vote=excluded.vote, heard=excluded.heard,
+         played=excluded.played, changed=excluded.changed`,
+      trial.id, data.line, data.label, data.vote ?? null, data.heard ?? null, data.played ? 1 : 0, data.score,
+      data.seconds, numbers(data.signals, SIGNALS), data.version, now, now, trial.id, trial.id, data.line).run();
+    return saved.meta.changes ? json({ ok: true }) : error("Feedback is full for this browser.", 409);
   }
   if (path !== "/study/answer") return error("Not found", 404);
   if (!ANSWERS.includes(data.answer) || !whole(data.position, 20) || !whole(data.ms, 3600000) ||

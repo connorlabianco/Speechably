@@ -1137,3 +1137,24 @@ footer {
     display: none;
   }
 }
+.feedback {
+  margin-top: 18px;
+}
+.feedback h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.feedback .row {
+  margin-top: 8px;
+}
+.feedback [aria-pressed="true"] {
+  background: var(--wash);
+  border-color: var(--accent);
+  color: #14594a;
+}
+.feedback [role="status"] {
+  background: none;
+  padding: 0;
+  margin: 8px 0 0;
+  color: #51635f;
+}

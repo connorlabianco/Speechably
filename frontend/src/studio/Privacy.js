@@ -40,6 +40,11 @@ export default function Privacy({ config }) {
           from them.
         </p>
         <p>
+          While the test runs, you can also react to a label in your results. We store your reaction, the label, whether
+          you had played the line, the line's length and the numbers above. Reacting never uploads your voice or your
+          words, also when voice sharing is on.
+        </p>
+        <p>
           Select "Don't count me", or open <Link to="/settings">Settings</Link>, to leave and delete your answers. If
           your browser sends a Do Not Track or Global Privacy Control signal, you are never counted.
         </p>
@@ -48,7 +53,7 @@ export default function Privacy({ config }) {
         <h2>Voice sharing {config.sharing ? "(available now)" : "(not available)"}</h2>
         <p>
           Sharing is your choice and off until you say yes. It is for adults only. If you say yes, each line of your own
-          recording that you rate is uploaded: its audio, its words, your rating, the app's score and the app version.
+          recording that you rate in the short check before your results is uploaded: its audio, its words, your rating, the app's score and the app version.
           Nothing else from the recording is sent.
         </p>
         <p>

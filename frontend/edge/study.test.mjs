@@ -13,6 +13,7 @@ beforeEach(() => {
   db.exec("PRAGMA foreign_keys=ON");
   db.exec(sql("0001_studio.sql"));
   db.exec(sql("0002_study.sql"));
+  db.exec(sql("0003_feedback.sql"));
   bucket = new Map();
   env = {
     STUDY: "main",
@@ -274,6 +275,45 @@ test("sharing: sending the same line again does not store it twice", async () =>
   assert.equal((await send(again)).status, 201);
   assert.equal((await send(again)).status, 200);
   assert.equal(bucket.size, 1);
+});
+
+test("reactions: one row per line, kept apart from the study's answers", async () => {
+  const { session } = await start();
+  const line = "lineabcdefghijklmnopqr";
+  const react = (more) => call("study/feedback", { session, line, label: "strong", vote: "agree", heard: null, played: true,
+    score: 0.9, seconds: 3.2, signals, version: "tone-1", ...more });
+  assert.equal((await react()).status, 200);
+  assert.equal((await react({ vote: "disagree", heard: "fits", text: "my secret words" })).status, 200);
+  const rows = db.prepare("SELECT * FROM feedback").all();
+  assert.equal(rows.length, 1);
+  assert.deepEqual([rows[0].label, rows[0].vote, rows[0].heard, rows[0].played], ["strong", "disagree", "fits", 1]);
+  assert.ok(!JSON.stringify(rows).includes("secret"));
+  assert.equal(db.prepare("SELECT count(*) n FROM answers").get().n, 0);
+  assert.equal((await react({ line: "unsureabcdefghijklmnop", label: "unsure", vote: null, heard: "off" })).status, 200);
+  for (const bad of [
+    { label: "unsure", vote: "agree", heard: null }, // nothing to agree with
+    { label: "unsure", vote: null, heard: null },
+    { label: "match", vote: null, heard: "off" },
+    { label: "match", vote: "agree", heard: "off" },
+    { label: "neutral", vote: "disagree", heard: "off" },
+    { label: "constructor", vote: "agree" },
+    { vote: "maybe" }, { played: 1 }, { score: 5 }, { seconds: 0 }, { line: "short" }, { version: "x" },
+  ])
+    assert.equal((await react(bad)).status, 400, JSON.stringify(bad));
+  assert.equal((await react({ session: "nobodyabcdefghijklmnop" })).status, 404);
+  await react({ line: "secondabcdefghijklmnop", signals: { note: "words" } });
+  assert.equal(db.prepare("SELECT signals FROM feedback WHERE line LIKE 'second%'").get().signals, null);
+  assert.equal((await call("study", { session }, { method: "DELETE" })).status, 200);
+  assert.equal(db.prepare("SELECT count(*) n FROM feedback").get().n, 0);
+});
+
+test("reactions: a full browser can still change an answer", async () => {
+  const { session } = await start();
+  const add = db.prepare("INSERT INTO feedback VALUES(?,?,'match','agree',NULL,1,0,1,NULL,'tone-1',0,0)");
+  for (let i = 0; i < 500; i++) add.run(session, "full" + String(i).padStart(20, "0"));
+  const react = (line, vote) => call("study/feedback", { session, line, label: "match", vote, played: false, score: 0, seconds: 1, signals, version: "tone-1" });
+  assert.equal((await react("full" + "0".repeat(20), "disagree")).status, 200);
+  assert.equal((await react("oneabcdefghijklmnopqrst", "agree")).status, 409);
 });
 
 test("malformed requests are refused, not crashes", async () => {

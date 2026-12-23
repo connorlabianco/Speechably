@@ -1,4 +1,4 @@
-import { pickLines, signals, talkCounts, tally } from "./study";
+import { pickLines, signals, talkCounts, tally, feedbackLabel, canReact } from "./study";
 import { cut } from "./sharing";
 import { wav } from "./inference";
 
@@ -79,4 +79,25 @@ test("a shared clip holds exactly the chosen line", async () => {
   expect(v.getInt16(44, true)).toBe(16383);
   expect(v.getInt16(44 + 15998, true)).toBe(16383);
   await expect(cut(new Blob(["not audio"]), 0, 1)).rejects.toThrow();
+});
+
+test("a reaction is about the label the person sees", () => {
+  expect(feedbackLabel(line(0, flagged(0, { strength: "strong" })))).toBe("strong");
+  expect(feedbackLabel(line(0, flagged(4, { strength: "possible" })))).toBe("possible");
+  expect(feedbackLabel(line(0))).toBe("match");
+  expect(feedbackLabel(line(0, { outcome: "neutral" }))).toBe("neutral");
+  expect(feedbackLabel(line(0, { outcome: "unsure" }))).toBe("unsure");
+  expect(feedbackLabel(line(0, { end: 1 }))).toBe("fast");
+  expect(feedbackLabel(line(0, { edited: true }))).toBe(null);
+  expect(feedbackLabel(line(0, { outcome: undefined }))).toBe(null);
+});
+test("reactions need a study and a review saved on this device", () => {
+  expect(canReact({ study: null }, "a")).toBe(false);
+  expect(canReact({ study: "pilot" }, "a")).toBe(false); // never joined
+  localStorage.setItem("speechably.study", JSON.stringify({ session: "s" }));
+  expect(canReact({ study: "pilot" }, "a-b")).toBe(true);
+  for (const id of [undefined, "cloud-1", "12"]) expect(canReact({ study: "pilot" }, id)).toBe(false);
+  localStorage.setItem("speechably.study", JSON.stringify({ out: true }));
+  expect(canReact({ study: "pilot" }, "a-b")).toBe(false);
+  localStorage.clear();
 });

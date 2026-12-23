@@ -40,7 +40,7 @@ const flagged = (i, rank, score) => row(i, {
   outcome: "mismatch", mismatch_score: score, rank, strength: score > 0.879 ? "strong" : "possible", tone: t(0.95, 0.05, 0),
   conflict: { type: "sour_on_positive", message: "Your words sound positive, but your voice may not." },
 });
-const rows = [row(0), flagged(1, 1, 0.7), row(2, { status: "incongruent", p_incongruent: 0.8 }), flagged(3, 0, 0.93), row(4), flagged(5, 2, 0.5), flagged(6, 3, 0.4), flagged(7, 4, 0.3)];
+const rows = [row(0), flagged(1, 1, 0.7), row(2, { status: "incongruent", p_incongruent: 0.8 }), flagged(3, 0, 0.93), row(4), flagged(5, 2, 0.5), flagged(6, 3, 0.4), flagged(7, 4, 0.3), row(8, { outcome: "unsure", mismatch_score: 0.1 })];
 
 async function main() {
   fs.mkdirSync(shots, { recursive: true });
@@ -157,7 +157,7 @@ async function main() {
     await page.getByRole("button", { name: "Skip to my results" }).click();
     await page.locator(".workspace").waitFor();
     assert.deepEqual(await page.locator(".jump .badge").allInnerTexts(),
-      ["Matched", "Possible mismatch", "Matched", "Strong mismatch", "Matched", "Possible mismatch", "Weaker flag", "Weaker flag"]);
+      ["Matched", "Possible mismatch", "Matched", "Strong mismatch", "Matched", "Possible mismatch", "Weaker flag", "Weaker flag", "Can't tell"]);
     await page.getByRole("button", { name: /Show 2 more tone flags/ }).click();
     assert.equal(await page.getByText("Weaker flag").count(), 0);
     await fits(page, "results");
@@ -167,7 +167,7 @@ async function main() {
     const own = query("SELECT talk,signals FROM answers WHERE source='own'"), talks = query("SELECT talk,counts FROM talks");
     assert.equal(talks.length, 1);
     assert.ok(own.every((a) => a.talk === talks[0].talk && Object.keys(JSON.parse(a.signals)).length === 12), JSON.stringify(own));
-    assert.deepEqual(JSON.parse(talks[0].counts), { lines: 8, unclear: 0, new_flags: 5, old_flags: 1, both_flags: 0, plain_lines: 2, seconds: 31 });
+    assert.deepEqual(JSON.parse(talks[0].counts), { lines: 9, unclear: 1, new_flags: 5, old_flags: 1, both_flags: 0, plain_lines: 2, seconds: 35 });
     const shares = query("SELECT bytes,data,donor FROM shares");
     assert.equal(shares.length, 2, "only the two rated lines were shared");
     for (const s of shares) assert.equal(s.bytes, 44 + 3 * 32000);
@@ -176,6 +176,33 @@ async function main() {
     assert.ok(!JSON.stringify([query("SELECT * FROM answers"), query("SELECT * FROM talks")]).includes("short test line"), "no words in the study");
     const names = query("SELECT name,detail FROM events").map((e) => e.name + (e.detail ? " " + e.detail : ""));
     assert.ok(names.includes("check_shown new:2 old:1 random:1") && names.includes("tutorial_done") && names.includes("analysis_done"), names.join());
+
+    // Reactions in the results: thumbs for a claim, a question where the app could not tell.
+    const feedback = page.locator(".feedback");
+    await page.locator(".jump").nth(3).click();
+    await feedback.getByText("We heard a mismatch. Do you agree?").waitFor();
+    await feedback.getByRole("button", { name: "No", exact: true }).click();
+    await feedback.getByRole("button", { name: "It fit" }).click();
+    await feedback.locator('[aria-pressed="true"]').nth(1).waitFor();
+    await fits(page, "feedback");
+    await page.locator(".jump").nth(8).click();
+    await feedback.getByText("We couldn't tell").waitFor();
+    assert.equal(await feedback.getByRole("button", { name: "Yes", exact: true }).count(), 0, "no thumbs on Can't tell");
+    await feedback.getByRole("button", { name: "Something's off" }).click();
+    await feedback.getByText("Thanks.").waitFor();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fits(page, "feedback-mobile");
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await page.reload();
+    await page.locator(".jump").nth(3).click();
+    assert.equal(await feedback.locator('[aria-pressed="true"]').count(), 2, "the reaction is remembered");
+    await feedback.getByRole("button", { name: "Yes", exact: true }).click();
+    await feedback.locator('[aria-label="Yes"][aria-pressed="true"]').waitFor();
+    const reactions = query("SELECT label,vote,heard,played,signals FROM feedback ORDER BY label");
+    assert.deepEqual(reactions.map((f) => [f.label, f.vote, f.heard]), [["strong", "agree", null], ["unsure", null, "off"]]);
+    assert.ok(!JSON.stringify(query("SELECT * FROM feedback")).includes("short test line"), "no words with a reaction");
+    assert.equal(query("SELECT count(*) n FROM shares")[0].n, 2, "a reaction never uploads audio");
+    assert.equal(query("SELECT count(*) n FROM answers WHERE source='own'")[0].n, 2, "reactions stay out of the study's answers");
 
     // Deleting shared clips and leaving the study.
     page.on("dialog", (d) => d.accept());
@@ -187,6 +214,7 @@ async function main() {
     await page.getByRole("button", { name: "Leave and delete my answers" }).click();
     await page.getByText("Your study answers were deleted").waitFor();
     assert.equal(query("SELECT count(*) n FROM answers")[0].n, 0);
+    assert.equal(query("SELECT count(*) n FROM feedback")[0].n, 0);
 
     // The sample group: same app, says no to sharing, nothing is uploaded.
     await fits(sample, "sample");
@@ -281,7 +309,7 @@ async function main() {
     await quiet.goto(url + "/privacy");
     await fits(quiet, "privacy");
     assert.deepEqual(errors, []);
-    console.log("PASS tutorial, split, own lines, sharing, deletion, opt-out");
+    console.log("PASS tutorial, split, own lines, reactions, sharing, deletion, opt-out");
   } finally {
     await browser.close();
     try { process.kill(-server.pid); } catch {}

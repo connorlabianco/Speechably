@@ -154,3 +154,29 @@ export function pickLines(rows, { aa = false, random = Math.random } = {}) {
 }
 export const tally = (cards) =>
   ["new", "old", "random"].map((k) => k + ":" + cards.filter((c) => c.kind === k).length).join(" ");
+
+// What a reaction in the review is about. A line that was edited, or that an earlier version labeled,
+// has nothing the person could fairly react to.
+export function feedbackLabel(r) {
+  if (r.edited || !r.outcome || !r.tone || !r.word_tone) return null;
+  if (r.outcome === "mismatch") return r.strength === "strong" ? "strong" : "possible";
+  return pace(r) > 180 ? "fast" : r.outcome;
+}
+export const canReact = (config, id) =>
+  Boolean(config.study && session()?.session && id && !id.startsWith("cloud-") && !/^\d+$/.test(id));
+export const react = (r, version, { line, vote, heard, played }) =>
+  apiFetch("/study/feedback", {
+    method: "POST",
+    json: {
+      session: session()?.session,
+      line,
+      label: feedbackLabel(r),
+      vote: vote ?? null,
+      heard: heard ?? null,
+      played: Boolean(played),
+      score: r.mismatch_score,
+      seconds: Math.round((r.end - r.start) * 100) / 100,
+      signals: signals(r),
+      version,
+    },
+  });

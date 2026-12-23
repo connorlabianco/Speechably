@@ -53,13 +53,38 @@ False alarms were 4 to 6% in every case. Only half of visitors get the tutorial,
 visitors. The page test needs 160 visitors for 40% against 20%, and 600 for 30% against 20%. All these percentages are
 guesses until the pilot.
 
+## Reactions in the results
+
+While the study runs, people can react to the label of the line they are looking at in the delivery notes.
+
+| Label | Question | Answers |
+| --- | --- | --- |
+| Mismatch or matched | Do you agree? | Thumbs up or down. After a thumbs down: it fit, something's off, not sure |
+| Neutral voice, fast pace | Did it sound neutral, or too fast? | Thumbs up or down |
+| Can't tell | How did it sound to you? | It fit, something's off, not sure |
+
+"Can't tell" has no thumbs, because the app claims nothing there to agree with. These lines are never part of the check before
+the results, so this is the only place where people say how they sounded.
+
+**This is not a measure of accuracy.** People have already seen the label, which pulls them toward agreeing, and they choose
+which lines to react to. The reactions are in their own table (`feedback`), are not read by `scripts/study_report.py`, and are
+never training labels on their own. Use them to find lines and labels to look at:
+
+```sh
+cd frontend
+npx wrangler@4 d1 execute speechably --remote --env production --json --command "SELECT * FROM feedback" > ../feedback.json
+cd .. && python scripts/feedback_report.py
+```
+
+A person can change a reaction, which updates the same row. Leaving the study deletes all of them.
+
 ## Running it
 
 1. Listen to the known clips yourself.
 2. Turn on R2 in the Cloudflare dashboard (Storage & databases > R2) if the account has never used it. Create the tables and the bucket, and load the clips' answer key. Keep `clips.sql` out of the site and out of the repository.
    ```sh
    cd frontend
-   npx wrangler@4 d1 migrations apply speechably --remote --env production
+   npx wrangler@4 d1 migrations apply speechably --remote --env production   # also after an update that adds a table
    npx wrangler@4 d1 execute speechably --remote --env production --file ../clips.sql
    npx wrangler@4 r2 bucket create speechably-voices
    npx wrangler@4 r2 bucket lifecycle add speechably-voices expire-clips --expire-days 731
