@@ -1,14 +1,16 @@
-// Gets coach answers with and without the research notes, for blind rating.
+// Compares versions of the coach's instructions, scores the best one, and makes a sheet for
+// blind rating with and without the research notes. Plan: reports/coach/answers_plan.md
 // Uses your own Gemini key, read from the GEMINI_API_KEY environment variable and never saved.
 //   npm install --no-save @huggingface/transformers@3.8.1
-//   node scripts/coach_answers.mjs          ask (stops at a usage limit; run again to continue)
+//   node scripts/coach_answers.mjs          ask (if it stops, run it again to continue)
 //   node scripts/coach_answers.mjs score    read the filled-in ratings.csv
-// Files go to coach-answers/, which is not committed.
+// Files go to coach-answers/run2/, which is not committed.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
+import { versions, readFits } from "./coach_prompts.mjs";
 const root = resolve(import.meta.dirname, "..");
-const out = join(root, "coach-answers");
+const out = join(root, "coach-answers", "run2");
 const read = (p) => readFileSync(join(root, p), "utf8");
 const json = (p) => JSON.parse(read(p));
 const log = join(out, "answers.jsonl"),
@@ -41,18 +43,15 @@ const strip = (s) => s.replace(/^import [\s\S]*?;$/gm, "").replace(/^export /gm,
 const app = new Function(
   "sample",
   ["review", "search", "coachContext"].map((f) => strip(read(`frontend/src/studio/${f}.js`))).join("\n") +
-    ";return{demo,noteText,similarity,pick,noteSource,instruction,checkCitations,plain}",
+    ";return{demo,noteText,similarity,pick,noteSource,instruction,talkSummary,format,flag,pace,plain}",
 )(json("frontend/src/sample.json"));
 const key = process.env.GEMINI_API_KEY;
 if (!key) throw Error("Set GEMINI_API_KEY first.");
-// The app's own models, in its order. The first one this key can use answers every question.
-const models = process.env.GEMINI_MODEL
-  ? [process.env.GEMINI_MODEL]
-  : [...read("frontend/src/studio/Coach.js").matchAll(/^\s*"(gemini-[\w.-]+)",$/gm)].map((m) => m[1]);
+const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const notes = json("frontend/src/studio/coachNotes.json");
-const test = json("reports/coach/questions.json").questions.filter((q) => q.split === "test");
-// All test questions with a useful note, and 20 without one to see whether the coach still cites.
-const asked = [...test.filter((q) => q.relevant.length), ...test.filter((q) => !q.relevant.length).slice(0, 20)];
+const { questions } = json("reports/coach/questions.json");
+const part = (split, useful) => questions.filter((q) => q.split === split && !!q.relevant.length === useful);
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 const { pipeline } = createRequire(join(process.cwd(), "x.js"))("@huggingface/transformers");
 const embed = await pipeline("feature-extraction", "Xenova/multi-qa-MiniLM-L6-cos-v1", {
@@ -64,78 +63,119 @@ const docs = [];
 for (const n of notes) docs.push(await vector(app.noteText(n)));
 
 mkdirSync(out, { recursive: true });
-if (saved().length) models.splice(0, models.length, saved()[0].model);
-const done = new Set(saved().map((a) => a.q + a.arm));
-const pause = Number(process.env.PAUSE_MS || 7000);
-for (const [i, q] of asked.entries()) {
-  const v = await vector(q.question);
-  const found = app.pick(docs.map((d) => app.similarity(d, v)), -Infinity);
-  const id = "q" + (i + 1);
-  for (const arm of ["notes", "plain"]) {
-    if (done.has(id + arm)) continue;
-    const sources = arm === "notes" ? found.map((n) => app.noteSource(notes[n])) : [];
-    const ask = () => fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${models[0]}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: app.instruction(app.demo, sources) }] },
-          contents: [{ role: "user", parts: [{ text: q.question }] }],
-        }),
-      },
-    );
-    let r = await ask();
-    while (r.status === 404 && models.length > 1 && !saved().length) {
-      models.shift();
-      r = await ask();
-    }
-    // 5xx means Gemini is busy, so wait and ask again.
-    for (let n = 1; r.status >= 500 && n <= 8; n++) {
-      await new Promise((ok) => setTimeout(ok, Number(process.env.RETRY_MS || 15000) * n));
-      r = await ask();
-    }
-    if (!r.ok) {
-      const why = { 404: "this key cannot use " + models[0], 429: "usage limit reached, run again later", 400: "check the key", 403: "check the key" };
-      console.log(`\nStopped at ${id}: ${why[r.status] || "Gemini answered " + r.status}. ${saved().length} answers saved in ${out}`);
-      process.exit(1);
-    }
-    const raw = (await r.json()).candidates?.[0]?.content?.parts?.map((p) => p.text).join(" ") || "";
-    const { text, sources: cited } = app.checkCitations(raw, sources);
-    const numbers = [...raw.matchAll(/\[(\d+)\]/g)].map((m) => +m[1]);
-    appendFileSync(
-      log,
-      JSON.stringify({
-        q: id, arm, model: models[0], question: q.question, useful: q.relevant.length > 0, raw, text,
-        cited: cited.map((s) => s.title),
-        useful_cited: cited.filter((s) => q.relevant.includes(notes.find((n) => n.url === s.url).id)).length,
-        invented_numbers: numbers.filter((n) => n < 1 || n > sources.length).length,
-      }) + "\n",
-    );
-    process.stdout.write(`\r${id} of ${asked.length}`);
-    await new Promise((ok) => setTimeout(ok, pause));
-  }
-}
 const all = saved();
-const share = (list, f) => `${list.filter(f).length} of ${list.length}`;
-const arm = (a, useful) => all.filter((x) => x.arm === a && x.useful === useful);
-console.log("\nCited something, useful note exists:", share(arm("notes", true), (x) => x.cited.length));
-console.log("Cited a useful note:", share(arm("notes", true), (x) => x.useful_cited));
-console.log("Cited something, no useful note:", share(arm("notes", false), (x) => x.cited.length));
-console.log("Replies with a made-up source number, removed by the app:", share(all.filter((x) => x.arm === "notes"), (x) => x.invented_numbers));
-// Citation marks are removed from the sheet, since they would show which answer had the notes.
-const cell = (s) => '"' + s.replaceAll('"', '""').replace(/\s+/g, " ") + '"';
+if (all.length && all[0].model !== model)
+  throw Error(`${log} was made with ${all[0].model}. Set GEMINI_MODEL to that, or move the folder away.`);
+const find = (q, version, arm) =>
+  all.find((a) => a.q === q.site + q.id && a.version === version && a.arm === arm);
+
+async function gemini(text, question) {
+  let r;
+  for (let n = 0; n <= 8; n++) {
+    if (n) await wait(Number(process.env.RETRY_MS || 15000) * n);
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text }] },
+        contents: [{ role: "user", parts: [{ text: question }] }],
+      }),
+    }).catch(() => ({ ok: false, status: 599 }));
+    // Busy (5xx) or an empty reply: wait and ask again.
+    if (r.ok) {
+      const reply = (await r.json()).candidates?.[0]?.content?.parts?.map((p) => p.text).join(" ");
+      if (reply) return reply;
+      r = { ok: false, status: "with an empty reply" };
+    } else if (r.status < 500) break;
+  }
+  const why = {
+    404: "this key cannot use " + model,
+    429: "usage limit reached. Daily limits reset at midnight Pacific time",
+    400: "check the key",
+    403: "check the key",
+    599: "no internet connection",
+  };
+  console.log(`\nStopped: ${why[r.status] || "Gemini answered " + r.status}.`);
+  console.log(`${all.length} answers saved in ${out}. Run the same command again to continue.`);
+  process.exit(1);
+}
+async function answers(label, list, version, arm) {
+  for (const [i, q] of list.entries()) {
+    process.stdout.write(`\r${label}: ${i + 1} of ${list.length}   `);
+    if (find(q, version, arm)) continue;
+    const v = await vector(q.question);
+    const found =
+      arm === "notes"
+        ? app.pick(docs.map((d) => app.similarity(d, v)), -Infinity).map((n) => notes[n])
+        : [];
+    const raw = await gemini(versions[version](app, app.demo, found), q.question);
+    const { reply, allowed } = version === "check" && arm === "notes"
+      ? readFits(raw, found.length)
+      : { reply: raw, allowed: found.map((_, n) => n + 1) };
+    const numbers = [...reply.matchAll(/\[(?:stud(?:y|ies)\s*|sources?\s*)?([\d\s,;and]+)\]/gi)].flatMap((m) =>
+      (m[1].match(/\d+/g) || []).map(Number),
+    );
+    const cited = [...new Set(numbers.filter((n) => allowed.includes(n) && found[n - 1]))].map((n) => found[n - 1].id);
+    const row = {
+      q: q.site + q.id, version, arm, model, question: q.question, relevant: q.relevant,
+      supplied: found.map((n) => n.id), raw, text: app.plain(reply), cited,
+      invented: numbers.filter((n) => n < 1 || n > found.length).length,
+    };
+    all.push(row);
+    appendFileSync(log, JSON.stringify(row) + "\n");
+    await wait(Number(process.env.PAUSE_MS || 5000));
+  }
+  console.log();
+}
+const rows = (list, version, arm = "notes") => list.map((q) => find(q, version, arm));
+const helped = (r) => r.cited.some((id) => r.relevant.includes(id));
+const count = (list, f) => list.filter(f).length;
+const result = (version, useful, none) => {
+  const a = rows(useful, version),
+    b = rows(none, version);
+  return {
+    useful_note_cited: [count(a, helped), a.length],
+    nothing_cited_when_none_fits: [count(b, (r) => !r.cited.length), b.length],
+    useful_note_supplied: [count(a, (r) => r.supplied.some((id) => r.relevant.includes(id))), a.length],
+    invented_numbers: count([...a, ...b], (r) => r.invented),
+    score: +((count(a, helped) / a.length + count(b, (r) => !r.cited.length) / b.length) / 2).toFixed(3),
+  };
+};
+const show = (name, r) =>
+  console.log(
+    `  ${name.padEnd(8)} useful note cited ${r.useful_note_cited.join(" of ")}, nothing cited when none fits ${r.nothing_cited_when_none_fits.join(" of ")}, score ${r.score}`,
+  );
+
+const dev = [part("dev", true), part("dev", false).slice(0, 22)];
+const names = Object.keys(versions);
+for (const v of names) await answers(`Step 1 of 2, comparing versions, ${v}`, dev.flat(), v, "notes");
+const report = { model, compared: Object.fromEntries(names.map((v) => [v, result(v, ...dev)])) };
+names.forEach((v) => show(v, report.compared[v]));
+// Listed from simplest to most complex, so a tie keeps the simpler one.
+report.chosen = names.reduce((a, b) => (report.compared[b].score > report.compared[a].score ? b : a));
+console.log("Chosen:", report.chosen);
+
+const test = part("test", true),
+  none = part("test", false).slice(20, 52);
+await answers("Step 2 of 2, final test, with notes", [...test, ...none], report.chosen, "notes");
+await answers("Step 2 of 2, final test, without notes", test, report.chosen, "plain");
+report.final = result(report.chosen, test, none);
+show("final", report.final);
+writeFileSync(join(out, "result.json"), JSON.stringify(report, null, 2) + "\n");
+
+const cell = (s) => '"' + s.replaceAll('"', '""').replace(/\s+/g, " ").trim() + '"';
 const sides = {};
-const rows = asked.flatMap((q, i) => {
+const lines = test.map((q, i) => {
   const id = "q" + (i + 1);
-  if (!q.relevant.length) return [];
-  const [x, y] = ["notes", "plain"].map((a) => app.plain(all.find((r) => r.q === id && r.arm === a).text));
+  const pair = ["notes", "plain"].map((arm) => find(q, report.chosen, arm).text);
   sides[id] = random() < 0.5 ? "A" : "B";
-  return [[id, "", q.question, ...(sides[id] === "A" ? [x, y] : [y, x])].map(cell).join(",")];
+  if (sides[id] === "B") pair.reverse();
+  return [id, "", q.question, ...pair].map(cell).join(",");
 });
 if (existsSync(sheet)) console.log("Kept the existing " + sheet);
 else {
-  writeFileSync(sheet, "\ufeffid,better (A / B / same),question,A,B\n" + rows.join("\n") + "\n");
+  writeFileSync(sheet, "\ufeffid,better (A / B / same),question,A,B\n" + lines.join("\n") + "\n");
   writeFileSync(hidden, JSON.stringify(sides));
-  console.log("Rate the answers in " + sheet + " without opening key.json.");
 }
+console.log("Done. Rate the answers in " + sheet);
+console.log("Do not open key.json or answers.jsonl before you finish.");

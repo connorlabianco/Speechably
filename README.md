@@ -18,7 +18,7 @@ coaching and a coach you can chat with.
 | Everyday speech | **No benefit shown yet.** On 2,446 spontaneous clips the voice added 0.2 points of explained variation beyond the words (95% CI [-0.1, 0.6]). A [listening study](docs/STUDY.md) is built to test this with people |
 | Words channel (RoBERTa, fine-tuned here) | CCC **0.82** valence, 0.56 arousal, 0.52 dominance on the EmoBank test split (1,000 sentences) |
 | Speed in the browser, 2-minute recording, 4 desktop cores | 79 s and 1.9 GB of memory at peak |
-| Coach's research search, 32 unseen real questions with a useful note | A useful note in the top three for **75%** (95% CI [59%, 88%]), against 56% for keyword search |
+| Coach's research search, 32 unseen real questions with a useful note | A useful note in the top three for **75%** (95% CI [59%, 88%]), against 53% for keyword search |
 | Tests | 69 Python and 60 JavaScript, plus browser tests of the review, the coach, the study and voice sharing |
 
 An earlier version of this page reported 0.93. That benchmark paired voices with sentences from another dataset, and its

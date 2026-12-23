@@ -21,3 +21,4 @@ Written on 23 December 2026, before any search method was run on these questions
 ## Changed after seeing the results
 
 - **The threshold is not used.** On the 60%, it hid useful notes too often: 34% of answerable questions still got a useful note, down from 75% without it, while other questions got none 88% of the time. The app now always gives Gemini the three closest notes, tells it to cite one only if it fits, and shows only the notes it cites. The hit rate at 3 describes this setup. How often Gemini cites a note that does not fit has not been measured (`scripts/coach_answers.mjs` does that with a Gemini key).
+- **Four notes were corrected** against their abstracts after the first scoring (rehearsal, practice audience, eye contact, conversational style), and the test was run again. The method used found a useful note for 24 of 32 questions both times. Keyword search went from 18 to 17.

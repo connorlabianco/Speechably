@@ -11,26 +11,26 @@
     ]
   },
   "dev_mrr": {
-    "keyword": 0.481,
-    "all-MiniLM-L6-v2": 0.626,
-    "bge-small-en-v1.5": 0.614,
-    "multi-qa-MiniLM-L6-cos-v1": 0.665,
-    "combined": 0.626
+    "keyword": 0.478,
+    "all-MiniLM-L6-v2": 0.622,
+    "bge-small-en-v1.5": 0.591,
+    "multi-qa-MiniLM-L6-cos-v1": 0.656,
+    "combined": 0.631
   },
   "best_embedding": "multi-qa-MiniLM-L6-cos-v1",
   "chosen": "multi-qa-MiniLM-L6-cos-v1",
   "test": {
     "keyword": {
-      "threshold": 6.5862,
+      "threshold": 6.5815,
       "hit_at_3": [
-        0.563,
-        0.375,
-        0.719
+        0.531,
+        0.344,
+        0.688
       ],
       "mrr_at_10": [
-        0.477,
-        0.337,
-        0.618
+        0.451,
+        0.314,
+        0.59
       ],
       "answered_with_useful_note": [
         0.125,
@@ -45,40 +45,40 @@
       "shown_notes_useful": 0.082
     },
     "all-MiniLM-L6-v2": {
-      "threshold": 0.4264,
+      "threshold": 0.4766,
       "hit_at_3": [
-        0.688,
-        0.531,
-        0.844
+        0.656,
+        0.5,
+        0.813
       ],
       "mrr_at_10": [
-        0.589,
-        0.446,
-        0.733
+        0.558,
+        0.416,
+        0.703
       ],
       "answered_with_useful_note": [
-        0.531,
-        0.344,
-        0.688
+        0.406,
+        0.25,
+        0.563
       ],
       "silent_when_no_note": [
-        0.643,
-        0.565,
-        0.714
+        0.805,
+        0.74,
+        0.864
       ],
-      "shown_notes_useful": 0.14
+      "shown_notes_useful": 0.214
     },
     "bge-small-en-v1.5": {
       "threshold": 0.6731,
       "hit_at_3": [
-        0.719,
-        0.563,
-        0.875
+        0.656,
+        0.5,
+        0.813
       ],
       "mrr_at_10": [
-        0.629,
-        0.483,
-        0.774
+        0.641,
+        0.489,
+        0.791
       ],
       "answered_with_useful_note": [
         0.406,
@@ -90,7 +90,7 @@
         0.721,
         0.844
       ],
-      "shown_notes_useful": 0.192
+      "shown_notes_useful": 0.19
     },
     "multi-qa-MiniLM-L6-cos-v1": {
       "threshold": 0.4981,
@@ -100,9 +100,9 @@
         0.875
       ],
       "mrr_at_10": [
-        0.607,
-        0.469,
-        0.742
+        0.581,
+        0.45,
+        0.714
       ],
       "answered_with_useful_note": [
         0.344,
@@ -114,7 +114,7 @@
         0.825,
         0.922
       ],
-      "shown_notes_useful": 0.273
+      "shown_notes_useful": 0.259
     },
     "combined": {
       "threshold": 0.4492,
@@ -124,13 +124,13 @@
         0.813
       ],
       "mrr_at_10": [
-        0.551,
-        0.405,
+        0.552,
+        0.406,
         0.698
       ],
       "answered_with_useful_note": [
-        0.469,
-        0.313,
+        0.438,
+        0.281,
         0.625
       ],
       "silent_when_no_note": [
@@ -138,19 +138,19 @@
         0.714,
         0.844
       ],
-      "shown_notes_useful": 0.232
+      "shown_notes_useful": 0.215
     }
   },
   "gain_over_keyword": {
     "hit_at_3": [
-      0.188,
-      0.031,
-      0.344
+      0.219,
+      0.063,
+      0.406
     ],
     "mrr_at_10": [
       0.13,
-      0.032,
-      0.235
+      0.037,
+      0.223
     ]
   }
 }
