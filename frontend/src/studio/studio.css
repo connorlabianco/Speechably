@@ -1056,8 +1056,16 @@ footer {
   flex: 1;
   min-height: 48px;
 }
+.outcome {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
 .outcome:focus {
   outline: none;
+}
+.narrow > .row {
+  margin-bottom: 18px;
 }
 .verdict {
   padding: 12px 14px;

@@ -106,6 +106,7 @@ async function main() {
       await page.getByRole("button", { name: "Something's off" }).click();
       await page.locator(".verdict").waitFor();
       assert.ok(await page.evaluate(() => document.activeElement.matches(".outcome")), "focus follows the answer");
+      assert.equal(await page.locator(".outcome").evaluate((e) => getComputedStyle(e).backgroundColor), "rgba(0, 0, 0, 0)", "no warning box around an answer");
       assert.equal(await page.getByText("The reason.").count(), i < 2 ? 1 : 0);
       if (i === 0) await fits(page, "tutorial-answer");
       await page.getByRole("button", { name: i < 3 ? "Next clip" : "Finish" }).click();
