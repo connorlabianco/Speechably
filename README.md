@@ -19,7 +19,7 @@ coaching and a coach you can chat with.
 | Words channel (RoBERTa, fine-tuned here) | CCC **0.82** valence, 0.56 arousal, 0.52 dominance on the EmoBank test split (1,000 sentences) |
 | Speed in the browser, 2-minute recording, 4 desktop cores | 79 s and 1.9 GB of memory at peak |
 | Coach's research search, 32 unseen real questions with a useful note | A useful note in the top three for **75%** (95% CI [59%, 88%]), against 53% for keyword search |
-| Tests | 79 Python and 72 JavaScript, plus browser tests of the review, the coach, the A/B tests and voice sharing |
+| Tests | 79 Python and 76 JavaScript, plus browser tests of the review, the coach, the A/B tests and voice sharing |
 
 An earlier version of this page reported 0.93. That benchmark paired voices with sentences from another dataset, and its
 voices spoke only 12 neutral sentences, so it could not show that the voice score was partly reading the words. On speech
@@ -197,7 +197,7 @@ Voice sharing is a separate choice: nothing is uploaded unless the person says y
 
 | Measure | Value |
 | --- | --- |
-| Automated tests | 79 Python and 72 JavaScript |
+| Automated tests | 79 Python and 76 JavaScript |
 | CI | Tests, frontend build with warnings as errors, cross-origin isolation check, the study and sharing flow against a local Worker, Docker build |
 
 ## Run it

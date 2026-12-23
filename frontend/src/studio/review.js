@@ -4,6 +4,31 @@ export const format = (t) => Math.floor(t / 60) + ":" + pad(Math.floor(t % 60));
 export const count = (s) => s.trim().split(/\s+/).filter(Boolean).length;
 export const pace = (r) =>
   Math.round((count(r.text) * 60) / Math.max(0.1, r.end - r.start));
+// Pace belongs to a stretch of speech, not to one line: short lines have no pauses in them, and a small
+// timing error doubles their pace. The limits come from 846 TED talks (scripts/pace_reference.py).
+export const FAST = 225,
+  SLOW = 110;
+const STRETCH = 15,
+  GAP = 3;
+export function paced(rows) {
+  return rows.map((r, i) => {
+    let from = i,
+      to = i;
+    const middle = (r.start + r.end) / 2;
+    while (rows[to].end - rows[from].start < STRETCH) {
+      const before = from > 0 && rows[from].start - rows[from - 1].end < GAP,
+        after = to < rows.length - 1 && rows[to + 1].start - rows[to].end < GAP;
+      if (!before && !after) break;
+      if (before && (!after || middle - rows[from].start <= rows[to].end - middle)) from--;
+      else to++;
+    }
+    const seconds = rows[to].end - rows[from].start;
+    if (seconds < STRETCH) return { ...r, around: null, fast: false };
+    const words = rows.slice(from, to + 1).reduce((s, x) => s + count(x.text), 0),
+      around = Math.round((words * 60) / seconds);
+    return { ...r, around, fast: around > FAST, stretch: { seconds, words } };
+  });
+}
 export const locate = (rows, t) =>
   rows.findIndex((r) => r.start <= t && r.end > t);
 const stamp = (t) => {
@@ -38,12 +63,17 @@ export const flag = (r) =>
       : "Possible mismatch"
     : !r.outcome && r.status === "incongruent"
       ? "Tone mismatch"
-      : pace(r) > 180
-        ? "Fast pace"
-        : OUTCOMES[r.outcome] || LEGACY[r.status] || "Pace only";
+      : OUTCOMES[r.outcome] || LEGACY[r.status] || "Pace only";
 export const extra = (r) => r.outcome === "mismatch" && r.rank >= SHOWN;
 export const flagged = (r) =>
-  !extra(r) && ["Strong mismatch", "Possible mismatch", "Tone mismatch", "Fast pace", "Uncertain"].includes(flag(r));
+  r.fast || (!extra(r) && ["Strong mismatch", "Possible mismatch", "Tone mismatch", "Uncertain"].includes(flag(r)));
+// About the stretch around a line, next to the advice on tone and never in place of it.
+export const paceNote = (r) =>
+  r.fast
+    ? "This part runs at about " + r.around + " words a minute. Only about 1 in 20 stretches of a TED talk are that fast. Pause before the point that matters most."
+    : r.around && r.around < SLOW
+      ? "This part is slow, about " + r.around + " words a minute. If that is not on purpose, shorten the pauses."
+      : null;
 // Bar lengths, 0 to 1. Positivity comes from the same scores as the label, so the two always agree.
 export const level = (r, channel, dim) => {
   const tone = channel === "voice" ? r.tone : r.word_tone;
@@ -103,12 +133,8 @@ export function note(r) {
     return r.strength === "possible"
       ? r.conflict.message + " This is a weaker signal, so trust your ear."
       : r.conflict.message;
-  if (pace(r) > 180)
-    return "Pause before your most important number or phrase. Give listeners a moment to take it in.";
   if (r.outcome === "unsure" || (!r.outcome && r.status === "uncertain"))
     return "There is too little evidence to judge tone here. Listen to the surrounding sentences before changing your delivery.";
-  if (pace(r) < 100)
-    return "Listen for a long pause. If it feels accidental, connect the two thoughts and try the line again.";
   if (r.outcome === "neutral") {
     const lean = r.word_tone ? r.word_tone.happy - r.word_tone.unhappy : 0;
     if (lean >= 0.5)

@@ -160,29 +160,32 @@ export const tally = (cards) =>
 export function feedbackLabel(r) {
   if (r.edited || !r.outcome || !r.tone || !r.word_tone) return null;
   if (r.outcome === "mismatch") return r.strength === "strong" ? "strong" : "possible";
-  return pace(r) > 180 ? "fast" : r.outcome;
+  return r.outcome;
 }
 export const canReact = (config, id) =>
   Boolean(config.study && session()?.session && id && !id.startsWith("cloud-") && !/^\d+$/.test(id));
-export const react = (r, version, { line, vote, heard, played }) =>
-  apiFetch("/study/feedback", {
+export function react(r, version, { line, vote, heard, played, label = feedbackLabel(r) }) {
+  // For pace, the length and word count are those of the stretch the chip is about.
+  const fast = label === "fast";
+  return apiFetch("/study/feedback", {
     method: "POST",
     json: {
       session: session()?.session,
       line,
-      label: feedbackLabel(r),
+      label,
       vote: vote ?? null,
       heard: heard ?? null,
       played: Boolean(played),
       score: r.mismatch_score,
-      seconds: Math.round((r.end - r.start) * 100) / 100,
-      signals: signals(r),
+      seconds: Math.round((fast ? r.stretch.seconds : r.end - r.start) * 100) / 100,
+      signals: { ...signals(r), ...(fast && { n_words: r.stretch.words }) },
       version,
     },
   });
+}
 
 // The coach A/B test (docs/COACH_TEST.md). Raise the version when the instructions, notes or model order change.
-export const COACH = "coach-1";
+export const COACH = "coach-2";
 // Resolves to { notes, counted }. Anyone who is not in the test gets the full coach and is not counted.
 export async function coachGroup(config) {
   const full = { notes: true, counted: false };

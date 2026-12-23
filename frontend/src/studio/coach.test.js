@@ -2,6 +2,7 @@ import notes from "./coachNotes.json";
 import { terms, keywordIndex, pick, order, fuse } from "./search";
 import {
   instruction,
+  transcriptLine,
   checkCitations,
   plain,
   talkSummary,
@@ -57,7 +58,7 @@ test("the instructions are the version that was tested", async () => {
   const code = fs.readFileSync("../scripts/coach_prompts.mjs", "utf8").replace(/export /g, "");
   const { versions } = new Function(code + ";return{versions}")();
   const review = talk(8);
-  const app = { ...require("./review"), talkSummary };
+  const app = { ...require("./review"), talkSummary, transcriptLine };
   expect(instruction(review, sources)).toBe(versions.check(app, review, notes.slice(0, 3)));
 });
 test("the line that names the fitting studies is not shown", () => {
@@ -76,7 +77,7 @@ test("a talk summary compares its start and its end", () => {
     end: i * 2 + 2,
   }));
   expect(talkSummary({ rows })).toBe(
-    "0:18 long; 110 wpm while speaking; 60 wpm in the first third, 210 in the last; 0 tone flags and 3 fast lines out of 9",
+    "0:18 long; 110 wpm while speaking; 60 wpm in the first third, 210 in the last; 0 tone flags and 0 lines in a fast stretch out of 9",
   );
 });
 test("past talks leave out the open one and its edited copy", () => {

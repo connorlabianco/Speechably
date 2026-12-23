@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ThumbsUp, ThumbsDown } from "lucide-react";
-import { feedbackLabel, newCode, react } from "./study";
+import { newCode, react } from "./study";
 import { MODEL } from "./review";
 
 const ASK = {
@@ -8,7 +8,7 @@ const ASK = {
   possible: "We may have heard a mismatch. Do you agree?",
   match: "We heard tone that fits the words. Do you agree?",
   neutral: "Did your voice sound neutral here?",
-  fast: "Did this line feel too fast?",
+  fast: "Does this part feel too fast?",
   unsure: "We couldn't tell. How did it sound to you?",
 };
 const HEARD = [
@@ -17,13 +17,13 @@ const HEARD = [
   ["unsure", "Not sure"],
 ];
 // A reaction to one line's label. "Can't tell" makes no claim to agree with, so it asks instead.
-export default function Feedback({ line, version = MODEL, saved, played, onSave }) {
-  const [now, set] = useState(saved),
+export default function Feedback({ line, label, version = MODEL, saved, played, onSave }) {
+  // A reaction saved under another label was about something else.
+  const [now, set] = useState(saved?.label === label ? saved : undefined),
     [busy, wait] = useState(false),
     [failed, fail] = useState("");
-  const label = feedbackLabel(line);
   async function send(change) {
-    const next = { line: newCode(), ...now, ...change, played: Boolean(now?.played || played()) };
+    const next = { line: newCode(), label, ...now, ...change, played: Boolean(now?.played || played()) };
     wait(true);
     fail("");
     try {

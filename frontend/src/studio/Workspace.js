@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Play,
@@ -28,7 +28,8 @@ import {
 } from "lucide-react";
 import {
   format,
-  pace,
+  paced,
+  paceNote,
   note,
   flag,
   flagged,
@@ -51,13 +52,17 @@ const colors = {
   "Tone mismatch": "red",
   "Strong mismatch": "red",
   "Possible mismatch": "amber",
-  "Fast pace": "amber",
   Matched: "green",
   Expressive: "blue",
 };
 function Badge({ r, all = true }) {
   const text = !all && extra(r) ? "Weaker flag" : flag(r);
-  return <span className={"badge " + (colors[text] || "gray")}>{text}</span>;
+  return (
+    <span className="badges">
+      <span className={"badge " + (colors[text] || "gray")}>{text}</span>
+      {r.fast && <span className="badge amber">Fast stretch</span>}
+    </span>
+  );
 }
 function Player({ url, duration, rows, audio, time, seek, setTime, stopAt }) {
   const [playing, play] = useState(false),
@@ -142,7 +147,7 @@ function Player({ url, duration, rows, audio, time, seek, setTime, stopAt }) {
           {rows.filter(flagged).map((r) => (
             <span
               key={r.start}
-              className={"zone " + (colors[flag(r)] || "gray")}
+              className={"zone " + (r.outcome !== "mismatch" && r.fast ? "amber" : colors[flag(r)] || "gray")}
               style={{
                 left: (100 * r.start) / duration + "%",
                 width: (100 * (r.end - r.start)) / duration + "%",
@@ -220,10 +225,13 @@ function Player({ url, duration, rows, audio, time, seek, setTime, stopAt }) {
   );
 }
 const dimensions = {
-  arousal: "Energy",
   valence: "Positivity",
+  arousal: "Energy",
   dominance: "Assurance",
 };
+// Energy and assurance are shown for the voice only. For words the model reads strong feeling as energy
+// ("I'm so bored" scored 81 of 100), so setting the two side by side was misleading.
+const channels = (dim) => (dim === "valence" ? ["voice", "words"] : ["voice"]);
 function Compare({ line }) {
   if (!line.voice || !line.words)
     return (
@@ -242,7 +250,7 @@ function Compare({ line }) {
         <div className="measure" key={key}>
           <small>{label}</small>
           <div>
-            {["voice", "words"].map((k) => (
+            {channels(key).map((k) => (
               <div
                 className="meter"
                 key={k}
@@ -250,19 +258,20 @@ function Compare({ line }) {
                   label + " " + k + " " + Math.round(level(line, k, key) * 100)
                 }
               >
-                <i style={{ width: 100 * level(line, k, key) + "%" }} />
+                <i className={k} style={{ width: 100 * level(line, k, key) + "%" }} />
               </div>
             ))}
           </div>
         </div>
       ))}
-      <small>Longer bars mean a stronger signal.</small>
+      <small>The label compares positivity only. Energy and assurance describe your voice.</small>
     </>
   );
 }
 export default function Review({ data, url, id, config, user }) {
   const [review, set] = useState(data),
-    { name, duration, rows } = review;
+    { name, duration } = review;
+  const rows = useMemo(() => paced(review.rows), [review.rows]);
   const first = id ? 0 : Math.max(0, rows.findIndex(flagged));
   const [all, reveal] = useState(false);
   const [time, setTime] = useState(rows[first].start),
@@ -351,7 +360,7 @@ export default function Review({ data, url, id, config, user }) {
         rows: change.rows,
         summary: null,
         warnings: change.warnings || [],
-        feedback: { ...review.feedback, [index]: undefined },
+        feedback: { ...review.feedback, [index]: undefined, [index + "-pace"]: undefined },
       };
       if (!id || id.startsWith("cloud-") || /^\d+$/.test(id)) {
         const key = crypto.randomUUID();
@@ -638,6 +647,7 @@ export default function Review({ data, url, id, config, user }) {
             </div>
             <blockquote>{selected.text}</blockquote>
             <p>{note(selected)}</p>
+            {paceNote(selected) && <p>{paceNote(selected)}</p>}
             <div className="row">
               {url && (
                 <button className="main" onClick={() => choose(index, true)}>
@@ -651,19 +661,24 @@ export default function Review({ data, url, id, config, user }) {
               </Link>
             </div>
             {url && canReact(config, id) && feedbackLabel(selected) && (
-              <Feedback
-                key={index}
-                line={selected}
-                version={review.version}
-                saved={review.feedback?.[index]}
-                played={() => played.current.has(index)}
-                onSave={(reaction) => remember(index, reaction)}
-              />
+              <>
+                {[[index, feedbackLabel(selected)], ...(selected.fast ? [[index + "-pace", "fast"]] : [])].map(([key, label]) => (
+                  <Feedback
+                    key={key}
+                    line={selected}
+                    label={label}
+                    version={review.version}
+                    saved={review.feedback?.[key]}
+                    played={() => played.current.has(index)}
+                    onSave={(reaction) => remember(key, reaction)}
+                  />
+                ))}
+              </>
             )}
             <hr />
             <div className="pair">
               <h3>Voice vs. words</h3>
-              <small>{pace(selected)} wpm</small>
+              {selected.around && <small>{selected.around} wpm around here</small>}
             </div>
             <Compare line={selected} />
           </article>
@@ -682,7 +697,8 @@ export default function Review({ data, url, id, config, user }) {
         {rows.map((r, i) => (
           <div key={i}>
             <b>
-              {format(r.start)} · {flag(r)} · {pace(r)} wpm
+              {format(r.start)} · {flag(r)}
+              {r.fast && " · Fast stretch"}
             </b>
             <p>{r.text}</p>
             {note(r)}
@@ -694,8 +710,8 @@ export default function Review({ data, url, id, config, user }) {
   );
 }
 function Analysis({ review, choose, index }) {
-  const { rows } = review;
-  const [dim, set] = useState("arousal");
+  const rows = paced(review.rows);
+  const [dim, set] = useState("valence");
   const tips = rows
     .map((r, i) => ({ r, i }))
     .sort((a, b) => Number(flagged(b.r)) - Number(flagged(a.r)))
@@ -710,7 +726,7 @@ function Analysis({ review, choose, index }) {
       {tips.map(({ r, i }) => (
         <button key={i} onClick={() => choose(i)}>
           <time>{format(r.start)}</time>
-          {note(r)}
+          {r.fast && !["Strong mismatch", "Possible mismatch"].includes(flag(r)) ? paceNote(r) : note(r)}
         </button>
       ))}
       <h3>Delivery by line</h3>
@@ -728,7 +744,7 @@ function Analysis({ review, choose, index }) {
       {dim !== "pace" && (
         <div className="legend">
           <span>Voice</span>
-          <span>Words</span>
+          {dim === "valence" && <span>Words</span>}
         </div>
       )}
       {rows.map((r, i) => (
@@ -739,11 +755,12 @@ function Analysis({ review, choose, index }) {
         >
           <time>{format(r.start)}</time>
           <div>
-            {(dim === "pace" ? ["pace"] : ["voice", "words"]).map((k) => {
-              const val = k === "pace" ? pace(r) : level(r, k, dim);
+            {(dim === "pace" ? ["pace"] : channels(dim)).map((k) => {
+              const val = k === "pace" ? r.around : level(r, k, dim);
               return (
                 <div className="meter" key={k}>
                   <i
+                    className={k}
                     style={{
                       width:
                         (val == null

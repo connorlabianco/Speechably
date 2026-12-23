@@ -80,3 +80,9 @@ cd .. && python scripts/coach_report.py --phase pilot    # spread, both groups t
 python scripts/coach_report.py                           # counts and checks only
 python scripts/coach_report.py --final                   # the result, once the planned size is in
 ```
+
+## Changes
+
+- **23 December 2026, during the pilot, before any reply was stored.** Coach version `coach-2`. Pace moved from single lines to
+  stretches of 15 seconds, with a limit measured on TED talks, so the transcript the coach reads names fast stretches and no longer
+  gives a words-per-minute figure for every line. Both groups changed alike.

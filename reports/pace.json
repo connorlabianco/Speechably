@@ -1,0 +1,41 @@
+{
+ "talks": 846,
+ "hours_of_speech": 155.3,
+ "limits": {
+  "fast": 225,
+  "slow": 110,
+  "seconds": 15
+ },
+ "without_unknown_sounds": {
+  "stretches": 28365,
+  "percentiles_5_50_95": [
+   113,
+   163,
+   219
+  ],
+  "share_over_fast_in_each_half": [
+   0.035,
+   0.036
+  ],
+  "share_under_slow": 0.039,
+  "share_over_180": 0.308,
+  "talks_with_a_stretch_over_180": 0.856,
+  "talks_with_a_fast_stretch": 0.349
+ },
+ "with_unknown_sounds": {
+  "stretches": 28365,
+  "percentiles_5_50_95": [
+   120,
+   171,
+   228
+  ],
+  "share_over_fast_in_each_half": [
+   0.056,
+   0.061
+  ],
+  "share_under_slow": 0.024,
+  "share_over_180": 0.395,
+  "talks_with_a_stretch_over_180": 0.906,
+  "talks_with_a_fast_stretch": 0.459
+ }
+}

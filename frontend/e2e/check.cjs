@@ -72,7 +72,7 @@ async function check() {
     assert.equal(await page.locator(".line").count(), 1);
     await page.getByRole("searchbox").fill("");
     await page.getByRole("button", { name: /Flagged/ }).click();
-    assert.equal(await page.locator(".line").count(), 2);
+    assert.equal(await page.locator(".line").count(), 1);
     await page.getByRole("button", { name: /Show all/ }).click();
     await btn("Analysis").click();
     await page.getByLabel("Chart dimension").selectOption("pace");

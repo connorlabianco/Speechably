@@ -238,6 +238,17 @@ the app. The test is small, so the intervals are wide. The notes summarize abstr
 
 Repeat it with `npm install --no-save @huggingface/transformers@3.8.1` and `node scripts/coach_search.mjs`.
 
+## 8. How fast is too fast
+
+The app used to call any line above 180 words a minute "Fast pace", and that label replaced the one on tone. The limit had never
+been tested. On 846 TED talks (155 hours), 31 to 40% of 15-second stretches are above 180, and 86 to 91% of talks have one.
+Short lines are worse: they contain no pauses, and small timing errors double their pace.
+
+Now pace is measured over at least 15 seconds around a line, pauses included, and shown next to the tone label. "Fast stretch" means
+above 225 words a minute, which holds for 4 to 6% of stretches in TED talks, alike in both halves of the talks. Ranges depend on whether sounds
+that the transcripts mark as unrecognized count as words. The limit says what is unusual in good talks. It does not say that listeners
+stop following. `scripts/pace_reference.py`, `reports/pace.json`.
+
 ## References
 
 - Adigwe et al. (2018). The Emotional Voices Database: Towards Controlling the Emotion Dimension in Voice Generation Systems. arXiv:1806.09514.

@@ -204,6 +204,37 @@ async function main() {
     assert.equal(query("SELECT count(*) n FROM shares")[0].n, 2, "a reaction never uploads audio");
     assert.equal(query("SELECT count(*) n FROM answers WHERE source='own'")[0].n, 2, "reactions stay out of the study's answers");
 
+    // A fast stretch gets its own chip and question, next to the tone label. Quick words, same talk.
+    const quick = async (n) => page.evaluate(async (n) => {
+      const db = await new Promise((r) => { const q = indexedDB.open("speechably-studio"); q.onsuccess = () => r(q.result); });
+      const tx = db.transaction("reviews", "readwrite");
+      await new Promise((done) => {
+        tx.oncomplete = done;
+        tx.objectStore("reviews").openCursor().onsuccess = ({ target: { result: at } }) => {
+          if (!at) return;
+          at.value.rows.forEach((row) => (row.text = Array(n).fill("word").join(" ")));
+          at.update(at.value);
+          at.continue();
+        };
+      });
+      db.close();
+    }, n);
+    await quick(18);
+    await page.reload();
+    await page.locator(".jump").nth(4).click();
+    assert.equal(await page.locator(".jump").nth(4).innerText().then((t) => /Matched[\s\S]*Fast stretch/.test(t)), true, "both chips");
+    assert.equal(await feedback.count(), 2);
+    await feedback.nth(1).getByText("Does this part feel too fast?").waitFor();
+    await feedback.nth(1).getByRole("button", { name: "No", exact: true }).click();
+    await feedback.nth(1).getByText("Thanks.").waitFor();
+    const [fast] = query("SELECT vote,seconds,signals FROM feedback WHERE label='fast'");
+    assert.equal(fast.vote, "disagree");
+    assert.ok(fast.seconds >= 15 && JSON.parse(fast.signals).n_words >= 72, JSON.stringify(fast));
+    await fits(page, "fast");
+    await quick(8);
+    query("DELETE FROM feedback WHERE label='fast'");
+    await page.reload();
+
     // The coach A/B test: same page in both groups, only one gets the notes, and no words are stored.
     const coach = async (p, arm) => {
       const code = await p.evaluate(() => JSON.parse(localStorage.getItem("speechably.study")).session);
@@ -242,8 +273,8 @@ async function main() {
       await sleep(300);
       const stored = query(`SELECT position,ok,cited,vote,model,version FROM coach_replies WHERE trial='${code}' ORDER BY position`);
       assert.deepEqual(stored, [
-        { position: 0, ok: 1, cited: arm === "notes" ? 1 : 0, vote: "up", model: "gemini-3.5-flash-lite", version: "coach-1" },
-        { position: 1, ok: 0, cited: 0, vote: null, model: null, version: "coach-1" },
+        { position: 0, ok: 1, cited: arm === "notes" ? 1 : 0, vote: "up", model: "gemini-3.5-flash-lite", version: "coach-2" },
+        { position: 1, ok: 0, cited: 0, vote: null, model: null, version: "coach-2" },
       ]);
       return intro;
     };

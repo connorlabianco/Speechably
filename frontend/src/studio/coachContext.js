@@ -1,5 +1,5 @@
 // What the coach sends to Gemini, and how its citations are checked. No network here.
-import { format, flag, flagged, pace, count } from "./review";
+import { format, flag, flagged, paced, count } from "./review";
 import { keywordIndex, order, terms } from "./search";
 
 const speed = (rows) => {
@@ -9,7 +9,8 @@ const speed = (rows) => {
     : null;
 };
 // Numbers for a whole talk, worked out here, so the model does not have to add them up.
-export function talkSummary({ rows }) {
+export function talkSummary(talk) {
+  const rows = paced(talk.rows);
   const end = rows.at(-1).end;
   const third = (n) =>
     speed(
@@ -22,10 +23,12 @@ export function talkSummary({ rows }) {
   const [first, last] = [third(0), third(2)];
   if (rows.length >= 6 && first && last)
     parts.push(first + " wpm in the first third, " + last + " in the last");
-  const marks = rows.filter(flagged);
-  const fast = marks.filter((r) => flag(r) === "Fast pace").length;
   parts.push(
-    marks.length - fast + " tone flags and " + fast + " fast lines out of " + rows.length,
+    rows.filter((r) => flagged({ ...r, fast: false })).length +
+      " tone flags and " +
+      rows.filter((r) => r.fast).length +
+      " lines in a fast stretch out of " +
+      rows.length,
   );
   return parts.join("; ");
 }
@@ -86,14 +89,12 @@ export function searchText(messages) {
     ? asked.at(-2) + " " + last
     : last;
 }
+export const transcriptLine = (r) =>
+  [format(r.start), flag(r), r.fast && "fast stretch, " + r.around + " wpm", r.text].filter(Boolean).join(" · ");
 export function instruction(review, sources = []) {
   if (!review)
     return "You are a concise speaking coach. Respond in plain text in at most 80 words. Be a practice partner. Ask one realistic follow-up question per turn. If asked for feedback, give a concrete improvement based on the conversation.";
-  const transcript = review.rows
-    .map((r) =>
-      [format(r.start), flag(r), pace(r) + " wpm", r.text].join(" · "),
-    )
-    .join("\n");
+  const transcript = paced(review.rows).map(transcriptLine).join("\n");
   const listed = sources.map((s, i) => ({ ...s, line: "[" + (i + 1) + "] " + s.text }));
   const notes = listed.filter((s) => s.kind === "note"),
     talks = listed.filter((s) => s.kind === "talk");

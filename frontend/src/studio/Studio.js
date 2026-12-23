@@ -36,7 +36,7 @@ import {
   logout,
 } from "../services/api";
 import { setGeminiKey, getGeminiKey } from "../services/geminiKey";
-import { normalize, demo, pace, count, format, flagged, MODEL } from "./review";
+import { normalize, demo, paced, count, format, flagged, MODEL } from "./review";
 import { list, save, remove, load } from "./storage";
 import { run, prefetch } from "./inference";
 import Review from "./Workspace";
@@ -585,7 +585,7 @@ function Library({ user, config }) {
                 {new Date(r.date).toLocaleDateString()} ·{" "}
                 {r.cloud ? "Cloud" : r.server ? "Server" : "This device"} ·{" "}
                 {format(r.duration)} · {rate(r)} wpm{" "}
-                {r.rows && (r.check ? " · ready to open" : " · " + r.rows.filter(flagged).length + " to review")}
+                {r.rows && (r.check ? " · ready to open" : " · " + paced(r.rows).filter(flagged).length + " to review")}
               </small>
             </Link>
             <button aria-label={"Delete " + r.name} onClick={() => discard(r)}>
@@ -789,7 +789,7 @@ function Practice() {
           {line?.text ||
             "Describe a problem, explain your solution, then give one reason it matters."}
         </blockquote>
-        {line && <p>Original pace · {pace(line)} wpm</p>}
+        {line?.around && <p>Original pace · about {line.around} wpm</p>}
         <Recorder onFile={setTake} />
         {take && (
           <Link className="btn main" to="/new" state={{ take }}>

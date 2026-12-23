@@ -1,8 +1,6 @@
 // Versions of the coach's instructions compared by coach_answers.mjs. Plan: reports/coach/answers_plan.md
 const strict = (check) => (app, review, sources) => {
-  const transcript = review.rows
-    .map((r) => [app.format(r.start), app.flag(r), app.pace(r) + " wpm", r.text].join(" · "))
-    .join("\n");
+  const transcript = app.paced(review.rows).map(app.transcriptLine).join("\n");
   return [
     "You are a concise speaking coach. Answer the user's question first, in plain text, in at most 80 words. Bring up the speaker's own talk, with timestamps, only when that helps answer the question. If the question is about something else, leave the talk out.",
     sources.length
@@ -35,7 +33,7 @@ const current = (app, review, sources) =>
       : "",
     "THIS TALK\n" + app.talkSummary(review),
     "TRANSCRIPT, all " + review.rows.length + " lines\n" +
-      review.rows.map((r) => [app.format(r.start), app.flag(r), app.pace(r) + " wpm", r.text].join(" · ")).join("\n"),
+      app.paced(review.rows).map(app.transcriptLine).join("\n"),
   ]
     .filter(Boolean)
     .join("\n\n");

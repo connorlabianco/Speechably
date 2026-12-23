@@ -43,7 +43,7 @@ const strip = (s) => s.replace(/^import [\s\S]*?;$/gm, "").replace(/^export /gm,
 const app = new Function(
   "sample",
   ["review", "search", "coachContext"].map((f) => strip(read(`frontend/src/studio/${f}.js`))).join("\n") +
-    ";return{demo,noteText,similarity,pick,talkSummary,format,flag,pace,plain}",
+    ";return{demo,noteText,similarity,pick,talkSummary,transcriptLine,paced,plain}",
 )(json("frontend/src/sample.json"));
 const key = process.env.GEMINI_API_KEY;
 if (!key) throw Error("Set GEMINI_API_KEY first.");

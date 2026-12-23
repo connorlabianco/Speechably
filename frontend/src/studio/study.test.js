@@ -87,7 +87,7 @@ test("a reaction is about the label the person sees", () => {
   expect(feedbackLabel(line(0))).toBe("match");
   expect(feedbackLabel(line(0, { outcome: "neutral" }))).toBe("neutral");
   expect(feedbackLabel(line(0, { outcome: "unsure" }))).toBe("unsure");
-  expect(feedbackLabel(line(0, { end: 1 }))).toBe("fast");
+  expect(feedbackLabel(line(0, { end: 1 }))).toBe("match"); // pace never replaces the tone label
   expect(feedbackLabel(line(0, { edited: true }))).toBe(null);
   expect(feedbackLabel(line(0, { outcome: undefined }))).toBe(null);
 });
@@ -126,5 +126,5 @@ test("the coach version is raised when what it sends changes", () => {
     .digest("hex")
     .slice(0, 12);
   // Changed the instructions or the notes? Raise COACH in study.js, then update this line.
-  expect([COACH, now]).toEqual(["coach-1", "46f8b6533bdf"]);
+  expect([COACH, now]).toEqual(["coach-2", "9da95051b75e"]);
 });

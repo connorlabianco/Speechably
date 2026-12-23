@@ -525,6 +525,11 @@ time {
 .line .icon svg {
   width: 14px;
 }
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .badge {
   display: inline-flex;
   align-items: center;
@@ -821,7 +826,7 @@ fieldset {
     grid-template-columns: auto 1fr;
     gap: 5px 12px;
   }
-  .jump .badge {
+  .jump .badges {
     grid-column: 2;
   }
   .tabs {
@@ -974,7 +979,7 @@ fieldset {
   .tip {
     padding: 18px;
   }
-  .chart .badge {
+  .chart .badges {
     grid-column: 2;
   }
   .analysis .chart {

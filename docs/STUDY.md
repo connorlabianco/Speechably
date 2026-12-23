@@ -63,7 +63,8 @@ While the study runs, people can react to the label of the line they are looking
 | Label | Question | Answers |
 | --- | --- | --- |
 | Mismatch or matched | Do you agree? | Thumbs up or down. After a thumbs down: it fit, something's off, not sure |
-| Neutral voice, fast pace | Did it sound neutral, or too fast? | Thumbs up or down |
+| Neutral voice | Did it sound neutral? | Thumbs up or down |
+| Fast stretch, asked next to the tone label | Does this part feel too fast? | Thumbs up or down. Length and word count are those of the stretch |
 | Can't tell | How did it sound to you? | It fit, something's off, not sure |
 
 "Can't tell" has no thumbs, because the app claims nothing there to agree with. These lines are never part of the check before
@@ -185,6 +186,11 @@ the planned number of listeners is in. Add `--phase pilot` to use the pilot's an
 - `reports/clip_split.json` puts half the clips aside for testing later versions. Whole speakers go to one half, and it was
   fixed before any answer existed. New clips must be assigned the same way.
 - Not counted: people who took part before, and those who missed both known clips.
+
+## Changes
+
+- **23 December 2026, during the pilot.** Pace no longer replaces the tone label, and is asked about separately. "Fast" reactions
+  given before this change were about single lines above 180 words a minute, so they are not combined with later ones.
 
 ## Limits
 

@@ -1,4 +1,4 @@
-import { format, subtitles, normalize, flag, flagged, locate, note, MODEL } from "./review";
+import { format, subtitles, normalize, flag, flagged, locate, note, paced, paceNote, FAST, SLOW, MODEL } from "./review";
 test("subtitle carry and duration", () => {
   expect(format(60)).toBe("1:00");
   expect(subtitles([{ text: "Hello", start: 59.9999, end: 61 }])).toContain(
@@ -42,4 +42,33 @@ test("the page and the server agree on the model version and the consent wording
   expect(JSON.parse(fs.readFileSync("public/tone.json", "utf8")).version).toBe(MODEL);
   const consent = (f) => fs.readFileSync(f, "utf8").match(/CONSENT = "([\w-]+)"/)[1];
   expect(consent("src/studio/sharing.js")).toBe(consent("edge/study.mjs"));
+});
+
+const said = (n, start, end, more) => ({ text: Array(n).fill("word").join(" "), start, end, ...more });
+test("a short quick line is not called fast, and pace never hides the tone label", () => {
+  // Real lines that were wrongly called fast: 7 words in 1.74 s, 11 in 2.78 s, 7 in 0.98 s.
+  const rows = paced([said(7, 0, 1.74, { outcome: "match" }), said(11, 3, 5.78, { outcome: "match" }), said(7, 7, 7.98, { outcome: "unsure" }),
+    said(9, 9, 13), said(8, 14, 19)]);
+  expect(rows.map((r) => r.fast)).toEqual([false, false, false, false, false]);
+  expect(rows.slice(0, 3).map(flag)).toEqual(["Matched", "Matched", "Can't tell"]);
+  expect(note(rows[0])).not.toMatch(/pause/i);
+});
+test("a long quick stretch is called fast, next to its tone label", () => {
+  const rows = paced(Array.from({ length: 8 }, (_, i) => said(12, i * 3, i * 3 + 3, { outcome: i ? "match" : "mismatch", strength: "strong", rank: 0 })));
+  expect(rows.every((r) => r.around === 240 && r.fast)).toBe(true);
+  expect(flag(rows[0])).toBe("Strong mismatch");
+  expect(flag(rows[1])).toBe("Matched");
+  expect(flagged(rows[1])).toBe(true);
+  expect(paceNote(rows[1])).toMatch(/240 words a minute/);
+});
+test("pace needs 15 seconds of speech and stops at a long silence", () => {
+  expect(paced([said(40, 0, 6)])[0]).toMatchObject({ around: null, fast: false });
+  expect(paceNote(paced([said(1, 0, 6)])[0])).toBe(null);
+  const split = paced([said(40, 0, 10), said(40, 20, 30)]);
+  expect(split.map((r) => r.around)).toEqual([null, null]);
+  expect(paceNote(paced([said(20, 0, 16)])[0])).toMatch(/slow/);
+});
+test("the limits are the measured ones", () => {
+  const { limits } = JSON.parse(require("fs").readFileSync("../reports/pace.json", "utf8"));
+  expect([FAST, SLOW]).toEqual([limits.fast, limits.slow]);
 });
