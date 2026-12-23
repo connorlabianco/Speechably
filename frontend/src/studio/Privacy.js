@@ -44,6 +44,14 @@ export default function Privacy({ config }) {
           you had played the line, the line's length and the numbers above. Reacting never uploads your voice or your
           words, also when voice sharing is on.
         </p>
+        {config.coach_test && (
+          <p>
+            We also compare two versions of the Gemini coach, picked at random. We store which one you have and, for each
+            reply, its position, whether it failed, how long it took, how many studies it linked, whether past talks were
+            used, the Gemini model and your thumbs up or down. We never store your question, the reply, your transcript or
+            your key.
+          </p>
+        )}
         <p>
           Select "Don't count me", or open <Link to="/settings">Settings</Link>, to leave and delete your answers. If
           your browser sends a Do Not Track or Global Privacy Control signal, you are never counted.

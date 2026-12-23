@@ -14,10 +14,12 @@ beforeEach(() => {
   db.exec(sql("0001_studio.sql"));
   db.exec(sql("0002_study.sql"));
   db.exec(sql("0003_feedback.sql"));
+  db.exec(sql("0004_coach_test.sql"));
   bucket = new Map();
   env = {
     STUDY: "main",
     SHARING: "on",
+    COACH_TEST: "on",
     VOICES: {
       put: async (k, v) => void bucket.set(k, v),
       delete: async (keys) => void [keys].flat().forEach((k) => bucket.delete(k)),
@@ -314,6 +316,56 @@ test("reactions: a full browser can still change an answer", async () => {
   const react = (line, vote) => call("study/feedback", { session, line, label: "match", vote, played: false, score: 0, seconds: 1, signals, version: "tone-1" });
   assert.equal((await react("full" + "0".repeat(20), "disagree")).status, 200);
   assert.equal((await react("oneabcdefghijklmnopqrst", "agree")).status, 409);
+});
+
+const answered = { reply: "replyabcdefghijklmnopq", position: 0, ok: true, ms: 2100, cited: 1, talks: false, model: "gemini-3.5-flash-lite", version: "coach-1" };
+test("coach test: a person gets one group and keeps it, and the split is even", async () => {
+  const arms = [];
+  for (let i = 0; i < 200; i++) {
+    const { session } = await start();
+    const [a, b] = await Promise.all([1, 2].map(async () => (await (await call("study/coach", { session })).json()).arm));
+    assert.equal(a, b);
+    arms.push(a);
+  }
+  const notes = arms.filter((a) => a === "notes").length;
+  assert.ok(notes > 65 && notes < 135, "split " + notes);
+  assert.equal(arms.filter((a) => a === "plain").length, 200 - notes);
+});
+test("coach test: replies are stored without words, votes can change, leaving deletes all", async () => {
+  const { session } = await start();
+  const post = (path, more) => call("study/coach" + path, { session, ...more });
+  assert.deepEqual(await (await post("/reply", answered)).json(), { ok: false }); // no group yet, so nothing is stored
+  await post("");
+  assert.deepEqual(await (await post("/reply", { ...answered, text: "my secret question" })).json(), { ok: true });
+  assert.deepEqual(await (await post("/reply", answered)).json(), { ok: false }); // sent twice, stored once
+  const vote = (v, reply = answered.reply) => post("/vote", { reply, vote: v });
+  assert.equal((await vote("up")).status, 200);
+  assert.equal((await vote("down")).status, 200);
+  assert.equal((await vote("maybe")).status, 400);
+  assert.equal((await vote("up", "otherabcdefghijklmnopq")).status, 404);
+  const rows = db.prepare("SELECT * FROM coach_replies").all();
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].vote, "down");
+  assert.ok(!JSON.stringify(rows).includes("secret"));
+  for (const bad of [{ position: -1 }, { ok: 1 }, { ms: 1e9 }, { cited: 50 }, { talks: "no" }, { version: "tone-1" }, { model: "my name is Ann" }, { reply: "x" }])
+    assert.equal((await post("/reply", { ...answered, reply: "nextaabcdefghijklmnopq", ...bad })).status, 400, JSON.stringify(bad));
+  // A failed reply cannot be rated.
+  await post("/reply", { ...answered, reply: "failabcdefghijklmnopqr", ok: false, model: null });
+  assert.equal((await vote("up", "failabcdefghijklmnopqr")).status, 404);
+  await call("study", { session }, { method: "DELETE" });
+  assert.equal(db.prepare("SELECT (SELECT count(*) FROM coach_people)+(SELECT count(*) FROM coach_replies) n").get().n, 0);
+});
+test("coach test: one person cannot rate another's reply, and the switch turns it off", async () => {
+  const [a, b] = [await start(), await start()];
+  for (const s of [a, b]) await call("study/coach", { session: s.session });
+  await call("study/coach/reply", { session: a.session, ...answered });
+  assert.equal((await call("study/coach/vote", { session: b.session, reply: answered.reply, vote: "down" })).status, 404);
+  env.COACH_TEST = "off";
+  assert.equal((await call("study/coach", { session: a.session })).status, 404);
+  assert.equal((await (await call("auth-config", null, { method: "GET" })).json()).coach_test, false);
+  env.COACH_TEST = "on";
+  env.STUDY = "off";
+  assert.equal((await (await call("auth-config", null, { method: "GET" })).json()).coach_test, false);
 });
 
 test("malformed requests are refused, not crashes", async () => {

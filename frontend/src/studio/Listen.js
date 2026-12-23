@@ -214,7 +214,8 @@ export function Notice() {
       <p>
         We are testing two versions of our first page. The test stores a random code, which version you saw, your
         answers and whether you analyze a recording. For lines you rate, it also stores the app's scores, such as how
-        happy or energetic the voice sounded. It does not store your name, your recording or your words
+        happy or energetic the voice sounded. It does not store your name, your recording or your words.
+        The coach is tested in the same way
         {agreed() && ". Voice sharing, which you turned on, is separate"}.{" "}
         <Link to="/privacy">How this works</Link>
       </p>

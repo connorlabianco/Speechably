@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Mic, Square, Send, MessagesSquare, Download } from "lucide-react";
+import { Mic, Square, Send, MessagesSquare, Download, ThumbsUp, ThumbsDown } from "lucide-react";
 import { getGeminiKey } from "../services/geminiKey";
 import { conversations, list } from "./storage";
 import { download } from "./review";
+import { coachGroup, logReply, newCode, rateReply } from "./study";
 import { findNotes, startSearch, stopSearch } from "./coachSearch";
 import {
   instruction,
@@ -175,7 +176,7 @@ async function answer(review, messages, sources, signal) {
       ?.map((p) => p.text)
       .join(" ");
     if (!text) throw Error("No reply received. Try a different question.");
-    return checkCitations(text, sources);
+    return { ...checkCitations(text, sources), model };
   }
   throw Error("No supported Gemini model is available for this key.");
 }
@@ -197,14 +198,17 @@ const written = (messages) =>
       ].join("\n"),
     )
     .join("\n");
-export default function Coach({ review, id }) {
+export default function Coach({ review, id, config }) {
   const [saved, setSaved] = useState();
   const [state, set] = useState("Ready"),
     [err, fail] = useState(""),
     [input, type] = useState(""),
     [messages, update] = useState([]),
     [talks, setTalks] = useState([]),
-    [past, includePast] = useState(false);
+    [past, includePast] = useState(false),
+    [group, setGroup] = useState();
+  const joined = useRef(),
+    stored = useRef({});
   const run = useRef(),
     history = useRef([]),
     feed = useRef();
@@ -225,6 +229,28 @@ export default function Coach({ review, id }) {
     },
     [],
   );
+  // The group is settled before the first question. In a test, both groups see the same page.
+  const testing = Boolean(review && getGeminiKey()) && config;
+  useEffect(() => {
+    if (!testing) return;
+    let open = true;
+    joined.current = coachGroup(testing);
+    joined.current.then((g) => open && setGroup(g));
+    return () => {
+      open = false;
+    };
+  }, [testing]);
+  async function rate(m, vote) {
+    fail("");
+    try {
+      await stored.current[m.id];
+      await rateReply(m.id, vote);
+      history.current = history.current.map((x) => (x.id === m.id ? { ...x, vote } : x));
+      update(history.current);
+    } catch {
+      fail("Your rating was not saved. Try again.");
+    }
+  }
   useEffect(() => {
     let open = true;
     if (review)
@@ -291,21 +317,33 @@ export default function Coach({ review, id }) {
     const pending = [...history.current, { role: "user", text: text.trim() }];
     update(pending);
     type("");
-    set(review ? "Finding research" : "Thinking");
+    set("Thinking");
     fail("");
+    const asked = performance.now();
+    const mine = review ? await (joined.current || coachGroup(config)) : {};
+    if (run.current !== c) return;
+    const position = history.current.filter((m) => m.role === "model").length;
+    const log = (reply, more) =>
+      mine.counted &&
+      logReply({ reply, position, talks: past, ms: Math.min(600000, Math.round(performance.now() - asked)), ...more });
     try {
       let sources = [];
       if (review) {
         const query = searchText(pending);
-        sources = await findNotes(query);
+        sources = mine.notes ? await findNotes(query) : [];
         if (past) sources = [...sources, ...talkSources(talks, query)];
         if (run.current !== c) return;
-        set("Thinking");
       }
       c.timer = setTimeout(() => c.req.abort(), 30000);
-      const reply = await answer(review, pending, sources, c.req.signal);
+      const { model, ...reply } = await answer(review, pending, sources, c.req.signal);
       if (run.current !== c) return;
       clearTimeout(c.timer);
+      if (mine.counted) {
+        reply.id = newCode();
+        const cited = reply.sources.filter((s) => s.kind === "note").length;
+        // Not waited for here, so a slow connection never holds back the reply. A rating waits for it.
+        stored.current[reply.id] = log(reply.id, { ok: true, cited, model });
+      }
       history.current = [...pending, { role: "model", ...reply }];
       setSaved(null);
       update(history.current);
@@ -331,6 +369,7 @@ export default function Coach({ review, id }) {
       window.speechSynthesis.speak(u);
     } catch (e) {
       if (run.current === c) {
+        log(newCode(), { ok: false, cited: 0, model: null });
         update(history.current);
         type(text);
         end(
@@ -366,9 +405,15 @@ export default function Coach({ review, id }) {
           </p>
           {review && (
             <p>
-              The coach can cite matching studies from a short list. Links
-              appear under the reply. The first question downloads a 23 MB
-              search model.
+              The coach may link to published studies under a reply. To find
+              them, the first question may download a 23 MB search model.
+            </p>
+          )}
+          {group?.counted && (
+            <p>
+              We are comparing two versions of this coach. We store which one
+              you have, your thumbs up or down and how long replies take, never
+              your messages. You can leave in <Link to="/settings">Settings</Link>.
             </p>
           )}
           {talks.length > 0 && (
@@ -401,6 +446,17 @@ export default function Coach({ review, id }) {
                     {s.title}
                   </a>
                 ))}
+                {m.id && (
+                  <span className="rate" role="group" aria-label="Was this reply helpful?">
+                    <small>Helpful?</small>
+                    <button aria-label="Helpful" aria-pressed={m.vote === "up"} onClick={() => rate(m, "up")}>
+                      <ThumbsUp />
+                    </button>
+                    <button aria-label="Not helpful" aria-pressed={m.vote === "down"} onClick={() => rate(m, "down")}>
+                      <ThumbsDown />
+                    </button>
+                  </span>
+                )}
               </p>
             ))}
           </div>
@@ -420,7 +476,7 @@ export default function Coach({ review, id }) {
               }
               value={input}
               maxLength="2000"
-              onFocus={() => review && startSearch()}
+              onFocus={() => group?.notes && startSearch()}
               onChange={(e) => type(e.target.value)}
             />
             <button

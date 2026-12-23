@@ -599,7 +599,7 @@ export default function Review({ data, url, id, config, user }) {
               </div>
             </>
           ) : tab === "Coach" ? (
-            <Coach review={review} id={id} />
+            <Coach review={review} id={id} config={config} />
           ) : (
             <Analysis {...{ review, choose, index }} />
           )}

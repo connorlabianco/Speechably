@@ -180,3 +180,24 @@ export const react = (r, version, { line, vote, heard, played }) =>
       version,
     },
   });
+
+// The coach A/B test (docs/COACH_TEST.md). Raise the version when the instructions, notes or model order change.
+export const COACH = "coach-1";
+// Resolves to { notes, counted }. Anyone who is not in the test gets the full coach and is not counted.
+export async function coachGroup(config) {
+  const full = { notes: true, counted: false };
+  const s = session();
+  if (!config?.coach_test || !s?.session) return full;
+  try {
+    const arm = s.coach || (await apiFetch("/study/coach", { method: "POST", json: { session: s.session } })).arm;
+    if (!s.coach) seen({ coach: arm });
+    return { notes: arm === "notes" || s.phase === "aa", counted: true };
+  } catch {
+    return full;
+  }
+}
+// The reply is stored before anyone can rate it, so unrated replies count too.
+export const logReply = (data) =>
+  apiFetch("/study/coach/reply", { method: "POST", json: { session: session()?.session, version: COACH, ...data } }).catch(() => {});
+export const rateReply = (reply, vote) =>
+  apiFetch("/study/coach/vote", { method: "POST", json: { session: session()?.session, reply, vote } });

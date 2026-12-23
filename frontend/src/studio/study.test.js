@@ -1,4 +1,4 @@
-import { pickLines, signals, talkCounts, tally, feedbackLabel, canReact } from "./study";
+import { pickLines, signals, talkCounts, tally, feedbackLabel, canReact, coachGroup, COACH } from "./study";
 import { cut } from "./sharing";
 import { wav } from "./inference";
 
@@ -100,4 +100,31 @@ test("reactions need a study and a review saved on this device", () => {
   localStorage.setItem("speechably.study", JSON.stringify({ out: true }));
   expect(canReact({ study: "pilot" }, "a-b")).toBe(false);
   localStorage.clear();
+});
+
+test("the coach test only counts people in the study; everyone else gets the full coach", async () => {
+  const full = { notes: true, counted: false };
+  localStorage.clear();
+  expect(await coachGroup(undefined)).toEqual(full);
+  expect(await coachGroup({ coach_test: true })).toEqual(full); // never joined
+  const as = (v) => localStorage.setItem("speechably.study", JSON.stringify(v));
+  as({ session: "s", phase: "main", coach: "plain" });
+  expect(await coachGroup({ coach_test: false })).toEqual(full);
+  expect(await coachGroup({ coach_test: true })).toEqual({ notes: false, counted: true });
+  as({ session: "s", phase: "aa", coach: "plain" });
+  expect(await coachGroup({ coach_test: true })).toEqual({ notes: true, counted: true }); // both groups alike
+  as({ out: true });
+  expect(await coachGroup({ coach_test: true })).toEqual(full);
+  localStorage.clear();
+});
+test("the coach version is raised when what it sends changes", () => {
+  const crypto = require("crypto");
+  const fs = require("fs");
+  const now = crypto
+    .createHash("sha256")
+    .update(["coachContext.js", "coachNotes.json"].map((f) => fs.readFileSync("src/studio/" + f, "utf8").replace(/\r/g, "")).join(""))
+    .digest("hex")
+    .slice(0, 12);
+  // Changed the instructions or the notes? Raise COACH in study.js, then update this line.
+  expect([COACH, now]).toEqual(["coach-1", "46f8b6533bdf"]);
 });

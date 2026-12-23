@@ -22,6 +22,9 @@ phase, and voice sharing is offered. Set either to `off` and deploy to stop it. 
 Question 1 is the main one. Offline tests used acted speech, and on spontaneous speech they showed no benefit from
 the voice (docs/BENCHMARKS.md), so this is the evidence that is missing.
 
+The coach has its own A/B test, with its own plan: [COACH_TEST.md](COACH_TEST.md). People are split for it separately, so the two
+tests do not disturb each other.
+
 ## How it stays fair
 
 - The server picks the page and the clips. The page knows which clips have a known answer, because it

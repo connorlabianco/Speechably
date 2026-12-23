@@ -48,6 +48,7 @@ const isVersion = (v) => typeof v === "string" && /^tone-\d{1,3}$/.test(v);
 
 export const features = (env) => ({
   study: env.DB && PHASES.includes(env.STUDY) ? env.STUDY : null,
+  coach_test: Boolean(env.DB && PHASES.includes(env.STUDY) && env.COACH_TEST === "on"),
   sharing: Boolean(env.DB && env.VOICES && env.SHARING === "on"),
   shared_clips: Boolean(env.DB && env.VOICES), // clips may exist, so offer deletion
 });
@@ -134,6 +135,10 @@ async function study(req, env, path, phase, json, error) {
       trial.id, data.talk, Date.now(), data.version, counts, trial.id).run();
     return json({ ok: true });
   }
+  if (path.startsWith("/study/coach")) {
+    if (!features(env).coach_test) return error("Not found", 404);
+    return coach(env, trial, path, data, json, error);
+  }
   if (path === "/study/feedback") {
     if (!isCode(data.line) || !reaction(data) || typeof data.played !== "boolean" || !unit(data.score) ||
       !(data.seconds > 0 && data.seconds <= 600) || !isVersion(data.version))
@@ -175,6 +180,37 @@ async function study(req, env, path, phase, json, error) {
   await add(data.line, "own", data.kind, data.old_flag ? 1 : 0, data.score,
     { seconds: data.seconds, lean: data.lean, talk: data.talk, signals });
   return json({ ok: true });
+}
+
+// The coach A/B test (docs/COACH_TEST.md). Questions and replies never reach this server.
+async function coach(env, trial, path, data, json, error) {
+  if (path === "/study/coach") {
+    // Two requests at once cannot give one person two groups: the first row stays.
+    await run(env, "INSERT INTO coach_people(trial,arm,created) VALUES(?,?,?) ON CONFLICT DO NOTHING",
+      trial.id, coin() ? "notes" : "plain", Date.now()).run();
+    return json(await run(env, "SELECT arm FROM coach_people WHERE trial=?", trial.id).first());
+  }
+  if (!isCode(data.reply)) return error("Invalid reply");
+  if (path === "/study/coach/reply") {
+    if (!whole(data.position, 1000) || typeof data.ok !== "boolean" || !whole(data.ms, 600000) || !whole(data.cited, 9) ||
+      typeof data.talks !== "boolean" || !/^coach-\d{1,3}$/.test(data.version) ||
+      !(data.model === null || /^gemini-[\w.-]{1,40}$/.test(data.model)))
+      return error("Invalid reply");
+    const saved = await run(env,
+      `INSERT INTO coach_replies(trial,reply,position,ok,ms,cited,talks,model,version,created)
+       SELECT trial,?,?,?,?,?,?,?,?,? FROM coach_people WHERE trial=?
+         AND (SELECT count(*) FROM coach_replies WHERE trial=?)<500 ON CONFLICT DO NOTHING`,
+      data.reply, data.position, data.ok ? 1 : 0, data.ms, data.cited, data.talks ? 1 : 0, data.model, data.version, Date.now(),
+      trial.id, trial.id).run();
+    return json({ ok: saved.meta.changes > 0 });
+  }
+  if (path === "/study/coach/vote") {
+    if (!["up", "down"].includes(data.vote)) return error("Invalid vote");
+    const saved = await run(env, "UPDATE coach_replies SET vote=?, voted=? WHERE trial=? AND reply=? AND ok=1",
+      data.vote, Date.now(), trial.id, data.reply).run();
+    return saved.meta.changes ? json({ ok: true }) : error("Not found", 404);
+  }
+  return error("Not found", 404);
 }
 
 const hash = async (v) =>

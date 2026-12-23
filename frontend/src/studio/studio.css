@@ -1137,6 +1137,21 @@ footer {
     display: none;
   }
 }
+.feed .rate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.feed .rate button {
+  padding: 5px 9px;
+  min-height: 0;
+}
+.feed .rate [aria-pressed="true"] {
+  background: #fff;
+  border-color: var(--accent);
+  color: #14594a;
+}
 .feedback {
   margin-top: 18px;
 }

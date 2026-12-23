@@ -52,7 +52,7 @@ async function main() {
   sh("d1", "migrations", "apply", "speechably-local", "--local", "--persist-to", state);
   sh("d1", "execute", "speechably-local", "--local", "--persist-to", state, "--file", file);
   const server = spawn(wrangler[0], [...wrangler.slice(1), "dev", "--local", "--ip", "127.0.0.1", "--port", String(port), "--persist-to", state,
-    "--var", "STUDY:main", "--var", "SHARING:on"], { cwd: root, stdio: "pipe", detached: true, env: { ...process.env, CI: "1" } });
+    "--var", "STUDY:main", "--var", "SHARING:on", "--var", "COACH_TEST:on"], { cwd: root, stdio: "pipe", detached: true, env: { ...process.env, CI: "1" } });
   let log = "";
   server.stdout.on("data", (d) => (log += d));
   server.stderr.on("data", (d) => (log += d));
@@ -204,6 +204,52 @@ async function main() {
     assert.equal(query("SELECT count(*) n FROM shares")[0].n, 2, "a reaction never uploads audio");
     assert.equal(query("SELECT count(*) n FROM answers WHERE source='own'")[0].n, 2, "reactions stay out of the study's answers");
 
+    // The coach A/B test: same page in both groups, only one gets the notes, and no words are stored.
+    const coach = async (p, arm) => {
+      const code = await p.evaluate(() => JSON.parse(localStorage.getItem("speechably.study")).session);
+      query(`INSERT INTO coach_people(trial,arm,created) VALUES('${code}','${arm}',1)`);
+      const asked = [];
+      let fail = false;
+      await p.route("https://generativelanguage.googleapis.com/**", (r) => {
+        asked.push(r.request().postDataJSON().system_instruction.parts[0].text);
+        if (fail) return r.fulfill({ status: 503, body: "" });
+        const has = asked.at(-1).includes("STUDIES");
+        return r.fulfill({ json: { candidates: [{ content: { parts: [{ text: has ? "FITS: 1\n\nTry this [1]." : "Try this." }] } }] } });
+      });
+      await p.goto(url + "/settings");
+      await p.getByLabel("API key for this tab").fill("local-test-only");
+      await p.getByRole("button", { name: "Save", exact: true }).click();
+      await p.getByRole("link", { name: "Review", exact: true }).click();
+      await p.getByRole("button", { name: "Coach", exact: true }).click();
+      await p.getByText("comparing two versions of this coach").waitFor();
+      const intro = await p.locator(".coach > p").allInnerTexts();
+      const ask = async (words) => {
+        await p.getByLabel("Message coach").fill(words);
+        await p.getByRole("button", { name: "Send", exact: true }).click();
+      };
+      await ask("How do I calm my nerves before a presentation?");
+      await p.getByRole("group", { name: "Was this reply helpful?" }).waitFor();
+      assert.equal(asked[0].includes("STUDIES"), arm === "notes");
+      assert.equal(await p.locator("a.source").count(), arm === "notes" ? 1 : 0);
+      await p.getByRole("button", { name: "Not helpful", exact: true }).click();
+      await p.locator('[aria-label="Not helpful"][aria-pressed="true"]').waitFor();
+      await p.getByRole("button", { name: "Helpful", exact: true }).click();
+      await p.locator('[aria-label="Helpful"][aria-pressed="true"]').waitFor();
+      await fits(p, "coach-" + arm);
+      fail = true;
+      await ask("And my slides?");
+      await p.getByText("Gemini unavailable").waitFor();
+      await sleep(300);
+      const stored = query(`SELECT position,ok,cited,vote,model,version FROM coach_replies WHERE trial='${code}' ORDER BY position`);
+      assert.deepEqual(stored, [
+        { position: 0, ok: 1, cited: arm === "notes" ? 1 : 0, vote: "up", model: "gemini-3.5-flash-lite", version: "coach-1" },
+        { position: 1, ok: 0, cited: 0, vote: null, model: null, version: "coach-1" },
+      ]);
+      return intro;
+    };
+    assert.deepEqual(await coach(page, "notes"), await coach(sample, "plain"), "both groups see the same page");
+    assert.ok(!/nerves|slides|Try this/.test(JSON.stringify(query("SELECT * FROM coach_replies"))), "no words from the coach");
+
     // Deleting shared clips and leaving the study.
     page.on("dialog", (d) => d.accept());
     await page.goto(url + "/settings");
@@ -215,6 +261,7 @@ async function main() {
     await page.getByText("Your study answers were deleted").waitFor();
     assert.equal(query("SELECT count(*) n FROM answers")[0].n, 0);
     assert.equal(query("SELECT count(*) n FROM feedback")[0].n, 0);
+    assert.equal(query("SELECT count(*) n FROM coach_replies")[0].n, 2, "only this person's coach data is gone");
 
     // The sample group: same app, says no to sharing, nothing is uploaded.
     await fits(sample, "sample");
@@ -309,7 +356,7 @@ async function main() {
     await quiet.goto(url + "/privacy");
     await fits(quiet, "privacy");
     assert.deepEqual(errors, []);
-    console.log("PASS tutorial, split, own lines, reactions, sharing, deletion, opt-out");
+    console.log("PASS tutorial, split, own lines, reactions, coach A/B test, sharing, deletion, opt-out");
   } finally {
     await browser.close();
     try { process.kill(-server.pid); } catch {}
