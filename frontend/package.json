@@ -30,7 +30,7 @@
     "prestart": "node prepare.cjs",
     "preview": "node local.cjs",
     "test:edge": "node --experimental-sqlite --test edge/worker.test.mjs edge/study.test.mjs edge/tone.test.mjs edge/fusion.test.mjs edge/port.test.mjs",
-    "test:browser": "node e2e/check.cjs && node e2e/coach.cjs",
+    "test:browser": "node e2e/check.cjs && node e2e/coach.cjs && node e2e/rag.cjs",
     "test:isolation": "node e2e/isolation.cjs",
     "test:study": "node e2e/study.cjs",
     "models:check": "node check-pack.cjs"

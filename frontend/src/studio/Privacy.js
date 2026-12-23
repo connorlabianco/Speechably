@@ -18,8 +18,10 @@ export default function Privacy({ config }) {
           account's ID and name. Audio is not included. Deleting the review or your account removes them.
         </p>
         <p>
-          The optional Gemini coach sends your messages and review text to Google with your own key. Voice input in the
-          coach may send what you say there to your browser's speech service.
+          The optional Gemini coach sends your messages, the full transcript of the open review and its labels to Google
+          with your own key. If you tick "Use my past talks", it also sends a summary of your recent saved talks and any
+          of their lines that match your question. That box starts unticked. The search itself runs in your browser.
+          Voice input in the coach may send what you say there to your browser's speech service.
         </p>
       </article>
       <article>

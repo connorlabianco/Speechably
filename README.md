@@ -18,7 +18,8 @@ coaching and a coach you can chat with.
 | Everyday speech | **No benefit shown yet.** On 2,446 spontaneous clips the voice added 0.2 points of explained variation beyond the words (95% CI [-0.1, 0.6]). A [listening study](docs/STUDY.md) is built to test this with people |
 | Words channel (RoBERTa, fine-tuned here) | CCC **0.82** valence, 0.56 arousal, 0.52 dominance on the EmoBank test split (1,000 sentences) |
 | Speed in the browser, 2-minute recording, 4 desktop cores | 79 s and 1.9 GB of memory at peak |
-| Tests | 69 Python and 51 JavaScript, plus browser tests of the review, the study and voice sharing |
+| Coach's research search, 32 unseen real questions with a useful note | A useful note in the top three for **75%** (95% CI [59%, 88%]), against 56% for keyword search |
+| Tests | 69 Python and 60 JavaScript, plus browser tests of the review, the coach, the study and voice sharing |
 
 An earlier version of this page reported 0.93. That benchmark paired voices with sentences from another dataset, and its
 voices spoke only 12 neutral sentences, so it could not show that the voice score was partly reading the words. On speech
@@ -39,6 +40,7 @@ flowchart LR
   V --> X[Compare: match, mismatch, neutral voice or can't tell]
   W --> X
   X --> C[Coaching: rule-based, or Gemini with your key]
+  N[56 research notes and, if chosen, past talks] --> R[Search in the browser: MiniLM] --> C
   X --> UI[React timeline, transcript and chat]
 ```
 
@@ -54,6 +56,18 @@ flowchart LR
 The two channels are kept apart on purpose. Audio-language models lean on the literal words and
 miss tone when the two conflict, so one model hearing both would hide the very mismatches the app
 looks for. The voice model never sees the transcript, and the text model never hears the audio.
+
+## The coach
+
+With a Gemini key you can ask about a review. The app sends the whole transcript with its labels, plus the three closest of
+56 short research notes on pace, pauses, nerves, slides, gestures and similar topics. The notes are found by a small model
+that runs in the browser (23 MB, or keyword search until it has loaded). If you choose, it also searches your earlier talks.
+
+- The coach may cite only the sources it was given. The app removes any other citation number and links the cited papers
+  under the reply. This stops invented references. It does not prove that a cited paper supports the sentence.
+- Each note states one finding from a paper's abstract, with a link. The practical tip beside it is ours.
+- The search was tested on real questions from Stack Exchange that were labelled before any search was run. Whether the notes
+  make Gemini's answers better is not measured yet. Details: [Benchmarks, section 7](docs/BENCHMARKS.md#7-the-coachs-research-search).
 
 ## Tone against words
 
@@ -180,7 +194,7 @@ Voice sharing is a separate choice: nothing is uploaded unless the person says y
 
 | Measure | Value |
 | --- | --- |
-| Automated tests | 69 Python and 51 JavaScript |
+| Automated tests | 69 Python and 60 JavaScript |
 | CI | Tests, frontend build with warnings as errors, cross-origin isolation check, the study and sharing flow against a local Worker, Docker build |
 
 ## Run it

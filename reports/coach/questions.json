@@ -1,0 +1,2403 @@
+{
+"source": "Stack Exchange question titles, CC BY-SA. Link: https://<site>.stackexchange.com/questions/<id>",
+"questions": [
+{
+"site": "academia",
+"id": 32164,
+"question": "What to do about questions that are designed to embarrass the speaker?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 17022,
+"question": "Useful strategies for answering \"dumb\" questions in a talk?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 76370,
+"question": "Why do most people think it's a bad idea to read from slides?",
+"relevant": [
+"slides-suppress",
+"key-terms",
+"redundant-feels-good",
+"long-quote"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 7523,
+"question": "Should the slides in a presentation be self-explanatory or be as minimal as possible?",
+"relevant": [
+"slides-suppress",
+"key-terms",
+"redundant-feels-good",
+"assertion-evidence"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 88062,
+"question": "What is the best \"last slide\" in a thesis presentation?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 125957,
+"question": "Giving a career talk in my old university, how prominently should I tell students my salary?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 138877,
+"question": "How can I tell if I have simplified my talk too much?",
+"relevant": [
+"curse-expertise"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 51783,
+"question": "How to deal with people looking at their mobile phone during my presentation?",
+"relevant": [
+"quiz-break",
+"attention-myth"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 7620,
+"question": "Can I use images showing up in Google search for my presentation slides without violating any copyright?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 66975,
+"question": "Cannot present paper at conference. Instructor wants to move me to second author",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 139862,
+"question": "The lecturer supposed to grade my presentation fell asleep while I held it. Should I complain?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 57007,
+"question": "Should I include funny pictures in my slides?",
+"relevant": [
+"humor-risk",
+"long-quote"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 84604,
+"question": "Lecturer with anxiety. How to survive in academia?",
+"relevant": [
+"excited",
+"visualize",
+"positive-imagery",
+"anxiety-treatment",
+"anxiety-exposure",
+"vr-exposure"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 38065,
+"question": "How to handle a student's public speaking anxiety when teaching a class that requires presentations?",
+"relevant": [
+"excited",
+"visualize",
+"positive-imagery",
+"anxiety-treatment",
+"anxiety-exposure",
+"vr-exposure",
+"supportive-audience",
+"feedback-efficacy",
+"self-review-first"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 73223,
+"question": "Face-saving way of asking whether audience is familiar with specific topic",
+"relevant": [
+"curse-expertise"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 185470,
+"question": "Should I reveal my slides bit-by-bit when giving a presentation/lecture?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 55683,
+"question": "Tongue slip problem in presentation even after a good amount of practice",
+"relevant": [
+"filler-rate",
+"filler-competence",
+"disfluency-boost"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 69133,
+"question": "Better to give a poor/unfinished talk at a conference or cancel it?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 98271,
+"question": "How to prepare a presentation if there is a visually impaired person in the audience?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 114966,
+"question": "Using rage faces in presentation",
+"relevant": [
+"humor-risk"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 29322,
+"question": "In teaching, what are the advantages of using slides over doing board work?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 54314,
+"question": "What to say in one-minute presentation of a poster in a scientific conference?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 16960,
+"question": "How do I 'read the room' and adjust my pace while lecturing?",
+"relevant": [
+"attention-myth",
+"moderate-pace",
+"curvilinear-speed",
+"nonnative-pace"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 52051,
+"question": "How should a non-native English presenter respond to a question they did not understand?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 195905,
+"question": "How should I refer to the presence of racial slurs in data presented at a conference talk?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 192320,
+"question": "My supervisor uses my scientific jokes and metaphors in his talks. What's a healthy way to deal with this?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 21527,
+"question": "How many times can you present the same material at different conferences before it becomes stale?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 37660,
+"question": "How should I control my nervousness, so as not to disturb my presentation on the day of a conference?",
+"relevant": [
+"excited",
+"visualize",
+"positive-imagery",
+"anxiety-treatment",
+"anxiety-exposure",
+"vr-exposure"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 117052,
+"question": "Is it good to have slides that may be skipped during a presentation?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 134121,
+"question": "How to structure presentation to avoid getting questions that will be answered later in the presentation?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 49134,
+"question": "Asking to not present in a conference on Saturday",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 27347,
+"question": "Is it common to provide digital notes (slides or handwritten) for students?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 139434,
+"question": "Is it acceptable to mark off or comment on someone's presentation based on their non-standard English accent?",
+"relevant": [
+"accent-bias",
+"accent-understood"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 3563,
+"question": "What are the key features of a short (15 min) conference presentation?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 63706,
+"question": "How to manage very weak students presenting problem solutions?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 103440,
+"question": "Stating surprise about another researcher in my talk",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 47762,
+"question": "Is it a bad idea not to use slides in my Ph.D. oral defense?",
+"relevant": [
+"slides-suppress"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 1280,
+"question": "When should I stop including talks on my cv?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 137781,
+"question": "Is having your hand in your pocket during a presentation bad?",
+"relevant": [
+"illustrate-hands",
+"gestures-help",
+"gesture-thinking"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 110918,
+"question": "How to cite oneself as co-author without all names, for resume or presentation?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 10244,
+"question": "Should I add references to conference presentations?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 170253,
+"question": "Must presenters in the humanities read their papers verbatim instead of summarizing/discussing them?",
+"relevant": [
+"conversational",
+"gaze"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 13012,
+"question": "Saying \"good question\" during a seminar talk",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 37629,
+"question": "Should I worry that a graduate student somewhere gave a talk using my abstract?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 182592,
+"question": "As session chair, how to politely end someone's presentation/conversation if over time?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 76831,
+"question": "In a math talk, is it better to display the number of slides left?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 17984,
+"question": "How to do a flawless and natural presentation?",
+"relevant": [
+"practice-audience",
+"rehearse-aloud",
+"filler-rate",
+"conversational",
+"charisma-training"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 10902,
+"question": "Talks vs. poster presentations: Which is better for advertising your research and building research networks?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 56551,
+"question": "Plagiarism of Lecture Slides",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 9540,
+"question": "What do I need to ensure my presentation will go smoothly?",
+"relevant": [
+"practice-audience",
+"rehearse-aloud"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 34370,
+"question": "Is it inappropriate to explain why I really want to live where the university is located in my job talk?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 32333,
+"question": "What to do if an audience member refuses to let you answer their question?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 2744,
+"question": "What's the best way to share my presentation slides online?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 26532,
+"question": "Should I accept an invitation to give a talk on dated work?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 55120,
+"question": "How much information should I include in my lecture slides?",
+"relevant": [
+"slides-suppress",
+"key-terms",
+"redundant-feels-good",
+"assertion-evidence"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 100837,
+"question": "Can I invite myself to a lab to give a talk?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 32421,
+"question": "How to respond to “philosophical” questions that aim to undermine a position or derail a discussion?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 8128,
+"question": "\"Looking for a postdoc\" ad inside a conference talk?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 2862,
+"question": "How to create PDF of slides with audio?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 151489,
+"question": "Best practices to teach while wearing a mask",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 214806,
+"question": "How can slow thinkers learn to respond to questions?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 37418,
+"question": "Should citations on PowerPoint slides be shortened?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 40288,
+"question": "Can I force my professor to give me a copy of his powerpoint presentation?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 190550,
+"question": "Is it bad to finish your talk early at conferences?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 64972,
+"question": "Is it good for the speaker to read notes during a presentation?",
+"relevant": [
+"gaze",
+"conversational",
+"rehearse-aloud"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 25822,
+"question": "Is there added value in having your own presentation layout and using it consistently?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 139628,
+"question": "Giving a talk on a different topic than what we discussed",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 180874,
+"question": "How to give a short math talk on a very broad topic?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 34520,
+"question": "What attitude should a speaker have to going over time?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 597,
+"question": "How common is it to write out a script for a talk? What are the benefits?",
+"relevant": [
+"rehearse-aloud",
+"conversational"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 78379,
+"question": "Conference presenting: stick to initial paper submission or include recent improvements?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 61951,
+"question": "How to pronounce 'et al' in presentation speech?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 11014,
+"question": "What should be put in the final slide when preparing teaching presentations?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 138151,
+"question": "Advisor asked for my entire slide presentation so she could give the presentation at an international conference",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 40260,
+"question": "How to motivate speakers to give less specialized talks at a \"colloquium?\"",
+"relevant": [
+"curse-expertise"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 167414,
+"question": "Signed up for a talk, not enough material",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 104226,
+"question": "Invited to give a talk but could not attend, can it be on CV?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 58587,
+"question": "How much can you 'laymanize' a PhD presentation?",
+"relevant": [
+"curse-expertise"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 60903,
+"question": "Dealing with someone who asks many questions during presentations",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 185428,
+"question": "Software for creating hand-written slides that are revealed gradually",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 94461,
+"question": "How should the session chair introduce presentation titles which are ungrammatical?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 185775,
+"question": "I have been accused of plagiarism for similarities between my presentation and a website that I used as a source and cited. What should I do?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 220605,
+"question": "Is it ethical to hire a graphic designer for a job talk?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 301,
+"question": "How to make a presentation that includes math symbols?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 52663,
+"question": "What are some bad effects of bullets in presentations?",
+"relevant": [
+"slides-suppress",
+"key-terms",
+"redundant-feels-good",
+"assertion-evidence"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 12386,
+"question": "Should I list talks on my CV given by co-authors?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 19608,
+"question": "Are religious invocations in academic presentations appropriate?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 64255,
+"question": "How to ignore a presenter's bad english?",
+"relevant": [
+"accent-bias",
+"accent-understood"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 185926,
+"question": "Number of registrants for a virtual talk I organized turned out to be small, should I notify the speaker beforehand?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 2483,
+"question": "Should I assume that attendees have read my papers when I give a talk?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 46302,
+"question": "Handwritten presentation slides?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 8200,
+"question": "Is it acceptable to email the authors of a paper for the slides they used while presenting it in the conference?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 37630,
+"question": "What is the significance of the overview slide in a presentation?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 24390,
+"question": "How do I communicate my research with a general audience more effectively?",
+"relevant": [
+"curse-expertise",
+"narrative-meta",
+"story-pace",
+"conversational"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 148672,
+"question": "What’s the point of invited talks?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 78803,
+"question": "If you're given an hour, is it bad to finish a job talk in half an hour?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 84902,
+"question": "I'm an invited speaker. Can I send a coauthor in my place?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 188136,
+"question": "Etiquette for hotel booking during an invited talk",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 88111,
+"question": "Why do theoretical computer science people use Comic Sans in their slides?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 4837,
+"question": "Can I present the results of a paper that is currently under review?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 185486,
+"question": "How do I prepare a slide talk presentation for conference in mathematics?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 210978,
+"question": "Is it bad that I gave the wrong answer to a question during a recorded talk?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 95890,
+"question": "If you have severe problems with speaking, is it okay to use more text and equations on slides?",
+"relevant": [
+"slides-suppress",
+"key-terms",
+"redundant-feels-good"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 121981,
+"question": "Goal for 20min. presentation at math conference",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 29522,
+"question": "Should we put the references in slides/poster when we already have them in paper?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 10646,
+"question": "Overcoming nerves from anticipating conference questions",
+"relevant": [
+"excited",
+"visualize",
+"positive-imagery",
+"anxiety-treatment",
+"anxiety-exposure",
+"vr-exposure"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 40925,
+"question": "Best practices when hosting visiting speaker (especially with the questions part of their talk)",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 68873,
+"question": "Copyright for lectures, slides and textbook: university or professor?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 161640,
+"question": "Is there a bias against mentioning your name on presentation slides?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 51474,
+"question": "As a presenter, should I attend all days of conference?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 47991,
+"question": "What is the difference between keynote, invited, and oral conference presentations?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 95830,
+"question": "What is the etiquette around blogging about conference talks?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 105072,
+"question": "Difference between contributed and invited talk",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 15611,
+"question": "What is the difference between a plenary and a keynote talk?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 49182,
+"question": "How to legally re-use images in paper and still continue to use and distribute them in slides?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 186158,
+"question": "Why I should prepare a presentation for each journal paper I have?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 35321,
+"question": "How to greet the audience at the beginning of a PhD defense talk/presentation?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 27087,
+"question": "Why do national laboratory presentations contain so much info per slide?",
+"relevant": [
+"slides-suppress",
+"key-terms",
+"redundant-feels-good",
+"assertion-evidence"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 24096,
+"question": "How to engage in discussion after a presentation on an unfamiliar topic?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 171168,
+"question": "Do academics charge for talks at student societies? As a PhD student, should I ask for some honorarium when giving a talk at a student society?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 196091,
+"question": "Is it Beneficial for Postdocs to Give Talks to Single Research Groups?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 52459,
+"question": "Giving a talk on a paper whose authorship is not finalized",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 107425,
+"question": "When scheduling talks in a conference session, what is the etiquette, if any, regarding placement of multiple talks from the same research group?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 62797,
+"question": "Should I lead an applause after introducing colloquium speaker?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 24195,
+"question": "How to present a review paper at a conference?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 127076,
+"question": "What to do with wrong results in talks?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 44455,
+"question": "How can I thank/acknowledge people during a short presentation?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 158779,
+"question": "First person plural or singular pronouns for thesis presentation",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 13468,
+"question": "Presenting a paper at a conference/seminar that is currently under review by a journal",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 14396,
+"question": "Inspiration for great presentations",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 29507,
+"question": "Can images with a \"noncommercial use only\" licence be used in teaching and academic presentations?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 203922,
+"question": "Can a coauthor do the presentation at a conference?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 28868,
+"question": "Is it a good idea to connect data points on a plot to increase readability in slides?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 150294,
+"question": "Do invited talks given via video-conferencing have the same weight on a CV as talks given in person?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 23353,
+"question": "Should I list talks I invited myself to give on my CV?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 5264,
+"question": "I am preparing the presentation of a co-authored research, who owns the copyright?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 66370,
+"question": "Is it acceptable to take photos of slides at a conferences for private use?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 128424,
+"question": "Tips to organize LaTeX presentations for a semester",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 182506,
+"question": "Upon my request prior to a faculty application in France, I was invited to give a talk. Should I travel at their expense or better give it online?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 131817,
+"question": "Struggling to present results from long papers in short time slots",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 96209,
+"question": "Is it advisable to give a handout with the slides to the jury of my PhD defense?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 12706,
+"question": "Can a paper be presented by two presenters in a conference",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 15024,
+"question": "Presentation Rules (e.g. 7x7 in Undergrad Communications Courses): are they supported by evidence?",
+"relevant": [
+"slides-suppress",
+"key-terms",
+"redundant-feels-good",
+"assertion-evidence"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 109773,
+"question": "How to practice alone for a presentation?",
+"relevant": [
+"practice-audience",
+"rehearse-aloud",
+"self-review-first",
+"feedback-after",
+"vr-exposure"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 70853,
+"question": "Should I be suspicious of a conference that invites me, a recently admitted graduate student, to be an invited speaker?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 86402,
+"question": "Presenting a Negative Result",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 185233,
+"question": "How important is it to present your paper yourself?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 13768,
+"question": "Number of slides for 45 minute defense presentation",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 17810,
+"question": "Is it ethically problematic for an internal candidate to attend the job talk of a candidate for the same job?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 34111,
+"question": "Should I give an overview of my research program at the beginning or at the end of my job talk?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 223866,
+"question": "If I present my results on YouTube before I write a paper, does this cause any problems for publishing them in a journal later?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 54330,
+"question": "How to give a short talk at big math conference (section talk)?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 10354,
+"question": "Scientific presentations - black or white?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 28246,
+"question": "What is the perception of doing a conference presentation at your own institution as opposed to another one?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 52329,
+"question": "Best aspect ratio for conference presentations?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 3589,
+"question": "How to prepare a Journal Club (or Methods) presentation?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 26025,
+"question": "Will my accepted paper appear in conference proceeding without presentation?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 9868,
+"question": "Individual presentation for a PhD application",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 100029,
+"question": "What are the differences between a presentation in academia and a presentation in industry?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 58519,
+"question": "How much unfinished work and unexplored ideas should one share in a presentation?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 2864,
+"question": "How to create HTML Slides with audio for online lectures?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 30357,
+"question": "What should be included on the title page of a conference presentation",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 36548,
+"question": "Submitting to conference without intention to present",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 95333,
+"question": "Lecture slides before or after?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 107830,
+"question": "Unemployed after 1st postdoc, what should my affiliation be when introduced during campus visit & job talk?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 114372,
+"question": "Using an English or French presentation to a French talk?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 154106,
+"question": "Dealing with anxiety about answering questions during presentations",
+"relevant": [
+"excited",
+"visualize",
+"positive-imagery",
+"anxiety-treatment",
+"anxiety-exposure",
+"vr-exposure"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 111224,
+"question": "Invited talk had to be withdraw for visa reason, can it be on CV?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 91869,
+"question": "How to answer questions in a conference talk that I should know the answer to, but don't?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 99120,
+"question": "How do I get better at giving talks/presenting research?",
+"relevant": [
+"charisma-training",
+"practice-audience",
+"rehearse-aloud",
+"feedback-after",
+"self-review-first",
+"feedback-efficacy",
+"supportive-audience"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 87939,
+"question": "Is it acceptable if an advisor does not include me as a co-author on presentation?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 52333,
+"question": "From thesis text to slides. How to ease the process?",
+"relevant": [
+"assertion-evidence",
+"key-terms",
+"slides-suppress"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 127793,
+"question": "Former collaborator presenting joint research as his own",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 90640,
+"question": "Presenting half-baked results in a department seminar",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 28170,
+"question": "Made some great course slides, now what?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 174009,
+"question": "Do you ask for a certificate of participation as a poster presenter in a conference?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 111179,
+"question": "Meaning of 'high-level overview' in a Maths talk?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 118528,
+"question": "Pros and cons of including mathematical equations in presentation slides",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 76919,
+"question": "Should a research presentation make use of suspense to engage the audience?",
+"relevant": [
+"narrative-meta",
+"story-pace"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 204083,
+"question": "Nerves and putting a lot of pressure on myself for meetings and talks with supervisors/professors present",
+"relevant": [
+"excited",
+"visualize",
+"positive-imagery",
+"anxiety-treatment",
+"anxiety-exposure",
+"vr-exposure"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 130405,
+"question": "Should I give a talk about an insignificant result?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 40832,
+"question": "Is It appropriate to put code in slides for a technical presentation?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 47255,
+"question": "Two Papers Accepted. Co-authors presenting",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 21025,
+"question": "Which topics to include in a teaching presentation?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 70960,
+"question": "Have to give a talk soon but I no longer believe in my research",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 194301,
+"question": "How do you handle giving an invited university talk in a smaller room compared to previous speakers?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 226684,
+"question": "How can I present a highly interdisciplinary PhD talk in 15 minutes / 30 minutes?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 90003,
+"question": "Is it bad to make a joke during a presentation ?",
+"relevant": [
+"humor-risk"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 129869,
+"question": "Is it always OK to ask for a copy of the lecturer's slides?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 226485,
+"question": "Scientific book presentations and invited lectures: do you ask for compensation?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 175211,
+"question": "When should I use capitalization in presentations?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 76101,
+"question": "Is it ok to add a bit of humor and sarcasm to academic presentations",
+"relevant": [
+"humor-risk"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 35370,
+"question": "Is it more acceptable to list interview talks on CV if they're also part of a seminar series?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 37012,
+"question": "When to take questions during a thesis defense?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 67511,
+"question": "What information should the speaker transmit during the title slide of a conference presentation?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 20102,
+"question": "How to submit a talk to a conference – Starting with replying to a Call for Presentations",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 81000,
+"question": "Tips for purchasing food and drink for a talk",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 55776,
+"question": "Difference between slides and poster presentation",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 110691,
+"question": "Citing yourself on slides when your lastname consists of multiple words",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 80254,
+"question": "Presenting and disseminating research results before submitting a paper",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 67858,
+"question": "Presentation: Is using cartoon slides un-professional or fun?",
+"relevant": [
+"long-quote",
+"humor-risk"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 57099,
+"question": "Two abstracts accepted for oral and poster presentation, but I prefer they are swapped",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 35088,
+"question": "Style guide for academic conference talks",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 31337,
+"question": "What are the drawbacks of HTML5 presentation software?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 72635,
+"question": "Is there a repository for academic slides?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 148943,
+"question": "How to stay calm for a 7 minute scientific research talk?",
+"relevant": [
+"excited",
+"visualize",
+"positive-imagery",
+"anxiety-treatment",
+"anxiety-exposure",
+"vr-exposure"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 137704,
+"question": "What is expected in a 5 minute postdoc interview presentation?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 80652,
+"question": "Discussion turned into argument with the conference keynote speaker, would it be appropriate to email an apology?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 160033,
+"question": "Peer assessments critical of nervous speakers: better to redact or send as-is?",
+"relevant": [
+"feedback-efficacy",
+"supportive-audience"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 212017,
+"question": "Job talk Q&A: handling the room vs. being respectful",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 161707,
+"question": "Using photos obtained from academic homepages in a research seminar talk",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 104282,
+"question": "How to handle the particular situation when mind goes blank during a presentation?",
+"relevant": [
+"gesture-thinking",
+"rehearse-aloud"
+],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 66657,
+"question": "How should I list my advisor's name on a talk I am giving about our joint work?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 24310,
+"question": "Should a phd student try present a review paper in a conference?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 52339,
+"question": "Is it inappropriate to decline presenting paper on behalf of someone else (outside my expertise)?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 102007,
+"question": "Conference presentation of a weak paper to an expert audience.",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 131264,
+"question": "Preparing a very short presentation for a PhD interview",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 43486,
+"question": "Difference between paper and master thesis presentation",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 67007,
+"question": "Can't handle the stress while being bombarded with questions during the presentation",
+"relevant": [
+"excited",
+"visualize",
+"positive-imagery",
+"anxiety-treatment",
+"anxiety-exposure",
+"vr-exposure"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 63603,
+"question": "Do you acknowledge someone mentioned in your paper/presentation that is in the audience?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 32415,
+"question": "What software can I use to poll my audience during presentation?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 215412,
+"question": "Conference gave me a talk instead of a poster, but my results don't feel ready",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 97060,
+"question": "How to highlight original work in a talk where it is not expected?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 20427,
+"question": "Talking about other projects in a job talk",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 105074,
+"question": "What happens if the speaker dies on the way to the conference?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 86379,
+"question": "How to start a talk about a topic that cannot be explained without some background information?",
+"relevant": [
+"curse-expertise"
+],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 49512,
+"question": "Is it ok to mention my upcoming post during my conference presentation?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 116055,
+"question": "What is the optimal way for poster presentation in conference?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 47982,
+"question": "Postdoc job inteview presentation - slide \"livery\" / logos and references?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 132955,
+"question": "How should I reference my own previous work in a talk to a general audience?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 49282,
+"question": "Are IPython Notebooks code or slides? (for licensing purpose)",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 124998,
+"question": "How valuable are poster presentations for new Ph.D. student?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 90103,
+"question": "Giving talks on ongoing, unpublished research (dangers of getting scooped?)",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 27026,
+"question": "Present tense or past tense for presenting someone else's paper?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "academia",
+"id": 102341,
+"question": "I want to be a guest speaker at a university",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "academia",
+"id": 62475,
+"question": "PhD interview - short (!) presentation",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 103983,
+"question": "How do I give feedback when I know more about the topic than the presenter?",
+"relevant": [
+"feedback-efficacy"
+],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 57050,
+"question": "How do I deal with workplace questions regarding personal interests when my main interest may be considered immature?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 178961,
+"question": "How to overcome/answer unexpected questions in presentations with major stakeholders",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "workplace",
+"id": 21550,
+"question": "How can I control questions asked during a presentation?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 17498,
+"question": "What is the purpose of a technical presentation during an interview?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 78735,
+"question": "Former boss asking me to do presentations",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 84806,
+"question": "Handling Tough Questions in Presentations",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 193909,
+"question": "Giving credit to a colleague in a presentation that I was selected for",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 2087,
+"question": "Does using notes during a presentation indicate a lack of preparation or self confidence?",
+"relevant": [
+"rehearse-aloud",
+"gaze"
+],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 100290,
+"question": "How to tell a core group member they give terrible presentations?",
+"relevant": [
+"feedback-efficacy"
+],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 42072,
+"question": "How to represent daily work done effectively in daily call with reporting manager sitting abroad",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 73777,
+"question": "Presentation about generated benefit at the end of my contract",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 41700,
+"question": "Giving Presentations with live Content from the Web",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 125317,
+"question": "Newcomers' Presentation",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 117163,
+"question": "When to print off presentations for the audience?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "workplace",
+"id": 96406,
+"question": "How to encourage team members to share responsibility of presentations?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 122051,
+"question": "Didn't show up for a research presentation and research mentor is livid, what do I do?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 10851,
+"question": "Is it improper to use Powerpoint to ask questions?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "workplace",
+"id": 107381,
+"question": "Concerned with my boss presenting my project/presentation",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "workplace",
+"id": 42116,
+"question": "Is It Proper To Put Code In Slides For Technical Presentation for Interview?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "workplace",
+"id": 179421,
+"question": "Would it be ok to use my company presentation template to apply to other jobs?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "workplace",
+"id": 100260,
+"question": "Declining holding a presentation during educational leave (exam preparation)",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 43938,
+"question": "Presentation about a complex problem for a Second-Stage Job Interview",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "workplace",
+"id": 109910,
+"question": "How to present technical presentation with huge amount of information",
+"relevant": [
+"slides-suppress",
+"key-terms",
+"redundant-feels-good",
+"assertion-evidence"
+],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 124550,
+"question": "How to protect yourself from being misrepresented by others?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "workplace",
+"id": 130716,
+"question": "Presentation: shout-out to contributors at the beginning or the end?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "workplace",
+"id": 92678,
+"question": "Interview Presentation Advice - Workplace or Hobby Related",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "interpersonal",
+"id": 1087,
+"question": "How can I calm myself down when giving a presentation?",
+"relevant": [
+"excited",
+"visualize",
+"positive-imagery",
+"anxiety-treatment",
+"anxiety-exposure",
+"vr-exposure"
+],
+"split": "test"
+},
+{
+"site": "interpersonal",
+"id": 7633,
+"question": "How to talk to my teacher after my valedictorian speech script was altered beyond recognition?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "interpersonal",
+"id": 24192,
+"question": "What is this speaking method?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "languagelearning",
+"id": 1985,
+"question": "Are there any online resources for practicing spoken Esperanto?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 2673,
+"question": "How to speak faster",
+"relevant": [
+"curvilinear-speed",
+"moderate-pace",
+"rate-credibility",
+"listening-limit",
+"fast-critical"
+],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 3481,
+"question": "How can I improve the listening and speaking skill as a self-learner?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "languagelearning",
+"id": 2349,
+"question": "How can I avoid mixing two or more languages when I speak?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 2997,
+"question": "Why can't I think of anything to say when someone asks how many languages I can speak?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "languagelearning",
+"id": 3626,
+"question": "Can passive speakers of a language gain native level fluency when learning it in their teens?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 2332,
+"question": "What are effective ways to gain speaking comprehension without the help of a partner in non-english speaking countries?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "languagelearning",
+"id": 3681,
+"question": "How to use a speaking partner?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "languagelearning",
+"id": 2407,
+"question": "How can I speak in impromptu situations without organizing my thoughts beforehand but still communicate properly?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "languagelearning",
+"id": 4237,
+"question": "Should I correct my grammar mistakes or just ignore them while practice speaking?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 4271,
+"question": "Which spoken Arabic dialect is the most understandable across the entire Arabic-speaking population?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 4752,
+"question": "How do you practise a language when native speakers seem uninterested?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 3619,
+"question": "Is thinking speech just in brain less effective than speaking aloud, to improve speaking skills?",
+"relevant": [
+"rehearse-aloud"
+],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 3319,
+"question": "What should I focus on if I only have 10-20 minutes a day, with speaking practice once a week?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 3559,
+"question": "Is it possible to archive L2 speaking skills as good as the native speakers?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 4528,
+"question": "Can Siri be used for foreign-language speaking and listening practice?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 4168,
+"question": "What is the proper etiquette for a nonnative speaker who wants to practice Mandarin at a Chinese supermarket in the US?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 4929,
+"question": "What are some effective methods for improving one's accent?",
+"relevant": [
+"accent-understood",
+"stress-key-word"
+],
+"split": "dev"
+},
+{
+"site": "languagelearning",
+"id": 3801,
+"question": "Using he/she when speaking quickly",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "languagelearning",
+"id": 4668,
+"question": "Learning Hindi as a speaker without first learning the writing system",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "languagelearning",
+"id": 3944,
+"question": "Does memorizing French verb conjugations with the sound of English characters have negative impact in the future?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 5751,
+"question": "Is studying speeches by e.g. Kevin Rudd especially beneficial for improving one's Chinese speaking skills?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "languagelearning",
+"id": 5028,
+"question": "How do I improve my English listening and speaking skills?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 4971,
+"question": "How to help a beginner with speaking?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "languagelearning",
+"id": 4358,
+"question": "When two people each speak one another's first language as a second language, in which language will they communicate?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 4283,
+"question": "How can I learn to speak in SOV when my L1 is SVO?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 4710,
+"question": "Approaches to conversational practice",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 6275,
+"question": "Might students using ChatGPT to learn languages develop a kind of \"ChatGPT accent\"?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 6201,
+"question": "Why do people have an aversion to practicing speaking foreign languages by themselves?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 4801,
+"question": "How to find other people to improve English speaking ability?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 6504,
+"question": "Does output (writing and speaking) automatically correct itself through input?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "languagelearning",
+"id": 4249,
+"question": "Way to prevent speaking fluency of acquired language to be lost or possibly enhance it further",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "languagelearning",
+"id": 5745,
+"question": "After 6 months of studying German, I still struggle to speak; how do I make progress?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "matheducators",
+"id": 408,
+"question": "Showcase of Powerpoint / Keynote / Beamer Presentations",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "matheducators",
+"id": 5867,
+"question": "Explaining mathematics, giving talks, and using the blackboard as a support",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "matheducators",
+"id": 11414,
+"question": "What do you look for in a student presentation?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "matheducators",
+"id": 1413,
+"question": "Teaching by powerpoint presentation",
+"relevant": [
+"slides-suppress",
+"key-terms",
+"assertion-evidence",
+"redundant-feels-good"
+],
+"split": "test"
+},
+{
+"site": "matheducators",
+"id": 1800,
+"question": "Lecture Notes: Slides with extra detail or longer PDF?",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "matheducators",
+"id": 27323,
+"question": "How to mention a long theorem in a presentation/beamer",
+"relevant": [
+"long-quote",
+"key-terms"
+],
+"split": "dev"
+},
+{
+"site": "matheducators",
+"id": 28792,
+"question": "How to use AI to create classroom presentations?",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "matheducators",
+"id": 18094,
+"question": "Tools for Mathematical presentation",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "matheducators",
+"id": 18323,
+"question": "Legality of posting dictated video of publisher's slides",
+"relevant": [],
+"split": "test"
+},
+{
+"site": "matheducators",
+"id": 26592,
+"question": "Theory-practice order vs practice-theory",
+"relevant": [],
+"split": "dev"
+},
+{
+"site": "matheducators",
+"id": 15273,
+"question": "How to write slower on a blackboard?",
+"relevant": [],
+"split": "test"
+}
+]
+}

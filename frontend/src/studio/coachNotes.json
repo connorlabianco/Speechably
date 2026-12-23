@@ -1,0 +1,562 @@
+[
+ {
+  "id": "um-memory",
+  "topic": "Filler words",
+  "authors": "Fraundorf & Watson",
+  "year": 2011,
+  "title": "The disfluent discourse: Effects of filled pauses on recall",
+  "url": "https://doi.org/10.1016/j.jml.2011.03.004",
+  "finding": "People who heard a story with uh and um in it recalled it better than when coughs of the same length were put in the same places. Fillers seem to draw attention back to the speech.",
+  "tip": "Do not panic about an occasional um. Work on fillers only where they cluster."
+ },
+ {
+  "id": "er-attention",
+  "topic": "Filler words",
+  "authors": "Corley, MacGregor & Donaldson",
+  "year": 2006,
+  "title": "It's the way that you, er, say it: Hesitations in speech affect language comprehension",
+  "url": "https://doi.org/10.1016/j.cognition.2006.10.010",
+  "finding": "Listeners were more likely to remember a word that came right after an \"er\", so a hesitation can draw attention to what follows.",
+  "tip": "If you hesitate, let the next word be the one that matters."
+ },
+ {
+  "id": "disfluency-boost",
+  "topic": "Filler words",
+  "authors": "Diachek & Brown-Schmidt",
+  "year": 2023,
+  "title": "The effect of disfluency on memory for what was said",
+  "url": "https://doi.org/10.1037/xlm0001156",
+  "finding": "Several kinds of hesitation gave listeners a small, short-lived memory boost, only for words right after the hesitation at the end of a sentence.",
+  "tip": "A brief hesitation is not a disaster. Finish the sentence clearly."
+ },
+ {
+  "id": "filler-rate",
+  "topic": "Filler words",
+  "authors": "Laske & DiGennaro Reed",
+  "year": 2024,
+  "title": "Um, so, like, do speech disfluencies matter? A parametric evaluation of filler sounds and words",
+  "url": "https://doi.org/10.1002/jaba.1093",
+  "finding": "Speeches with 12 filler sounds a minute were rated clearly less effective, but about 5 a minute did not hurt ratings.",
+  "tip": "Aim for five or fewer ums and uhs a minute instead of zero."
+ },
+ {
+  "id": "filler-competence",
+  "topic": "Filler words",
+  "authors": "Kirkland et al.",
+  "year": 2023,
+  "title": "Pardon my disfluency: The impact of disfluency effects on the perception of speaker competence and confidence",
+  "url": "https://doi.org/10.21437/interspeech.2023-887",
+  "finding": "More hesitations and repeated words made a public speaker seem less competent, confident and sincere. The harm shrank when listeners put it down to nerves.",
+  "tip": "Cut repeated words first. Admitting you are nervous may soften the effect."
+ },
+ {
+  "id": "filler-trust",
+  "topic": "Filler words",
+  "authors": "Lee & Papafragou",
+  "year": 2026,
+  "title": "Does disfluency affect social judgments and decisions? Evidence from spontaneous speech",
+  "url": "https://doi.org/10.1016/j.cognition.2026.106697",
+  "finding": "Filled pauses did not change what listeners thought of a speaker as a person, but within one conversation the speaker seemed less certain, less ready and less trustworthy.",
+  "tip": "Before key claims, replace um with a silent breath so you sound ready."
+ },
+ {
+  "id": "silent-pause",
+  "topic": "Pauses",
+  "authors": "MacGregor, Corley & Donaldson",
+  "year": 2010,
+  "title": "Listening to the sound of silence: disfluent silent pauses in speech have consequences for listeners",
+  "url": "https://doi.org/10.1016/j.neuropsychologia.2010.09.024",
+  "finding": "Words that followed a silent pause were recognized better later, so silence changes what listeners take away.",
+  "tip": "Pause in silence just before the word or number you want remembered."
+ },
+ {
+  "id": "curvilinear-speed",
+  "topic": "Pace",
+  "authors": "Guyer et al.",
+  "year": 2024,
+  "title": "Vocal Speed and Processing of Persuasive Messages: Curvilinear Processing Effects",
+  "url": "https://doi.org/10.1007/s10919-024-00477-6",
+  "finding": "Across six studies with nearly 4,000 people, speaking faster first raised perceived confidence and attention, then the gain faded or reversed.",
+  "tip": "Speed up a little if you sound flat, but stop before it feels rushed."
+ },
+ {
+  "id": "moderate-pace",
+  "topic": "Pace",
+  "authors": "Kim et al.",
+  "year": 2019,
+  "title": "Meta-Analysis of the Curvilinear Relationship between Rate of Delivery and Message Persuasiveness",
+  "url": "https://doi.org/10.22158/csm.v2n1p1",
+  "finding": "Pooling five decades of studies, persuasion was highest at a moderate speaking rate, not a slow or a very fast one.",
+  "tip": "Keep a moderate pace for the parts meant to convince."
+ },
+ {
+  "id": "fast-critical",
+  "topic": "Pace",
+  "authors": "Smith & Shaffer",
+  "year": 1995,
+  "title": "Speed of Speech and Persuasion: Evidence for Multiple Effects",
+  "url": "https://doi.org/10.1177/01461672952110006",
+  "finding": "At 220 words a minute listeners were worse at telling strong arguments from weak ones than at 180.",
+  "tip": "If your argument is strong, slow down so people can judge it."
+ },
+ {
+  "id": "rate-credibility",
+  "topic": "Pace",
+  "authors": "Miller et al.",
+  "year": 1976,
+  "title": "Speed of speech and persuasion",
+  "url": "https://doi.org/10.1037/0022-3514.34.4.615",
+  "finding": "In two field experiments faster speech made the speaker seem more credible and more persuasive.",
+  "tip": "A slightly brisk pace can help you sound credible on familiar points."
+ },
+ {
+  "id": "listening-limit",
+  "topic": "Pace",
+  "authors": "Kuperman et al.",
+  "year": 2021,
+  "title": "A lingering question addressed: Reading rate and most efficient listening rate are highly similar",
+  "url": "https://doi.org/10.1037/xhp0000932",
+  "finding": "Listeners still understood speech at about 270 words a minute, but understanding fell steeply at 315.",
+  "tip": "Listeners can keep up with fast stretches. Trouble starts when you race."
+ },
+ {
+  "id": "nonnative-pace",
+  "topic": "Pace",
+  "authors": "Griffiths",
+  "year": 1990,
+  "title": "Speech Rate and NNS Comprehension: A Preliminary Study in Time-Benefit Analysis",
+  "url": "https://doi.org/10.1111/j.1467-1770.1990.tb00666.x",
+  "finding": "Lower-intermediate non-native listeners understood much less at 200 words a minute than at 150, while slowing to 100 did not help further.",
+  "tip": "With an international audience stay near 150 words a minute. Going slower adds little."
+ },
+ {
+  "id": "story-pace",
+  "topic": "Stories",
+  "authors": "Glonek & King",
+  "year": 2014,
+  "title": "Listening to Narratives: An Experimental Examination of Storytelling in the Classroom",
+  "url": "https://doi.org/10.1080/10904018.2014.861302",
+  "finding": "People who heard a lesson told as a narrative remembered more than people who heard it as an explanation, and a normal speed beat a sped-up one.",
+  "tip": "Turn one explanation into a short story and tell it at your normal speed."
+ },
+ {
+  "id": "narrative-meta",
+  "topic": "Stories",
+  "authors": "Mar et al.",
+  "year": 2021,
+  "title": "Memory and comprehension of narrative versus expository texts: A meta-analysis",
+  "url": "https://doi.org/10.3758/s13423-020-01853-1",
+  "finding": "Across more than 75 samples and 33,000 people, stories were easier to understand and better remembered than essays. These were mostly texts.",
+  "tip": "Open or close with a concrete story about one person or event."
+ },
+ {
+  "id": "loud-confidence",
+  "topic": "Vocal variety",
+  "authors": "Van Zant & Berger",
+  "year": 2020,
+  "title": "How the voice persuades",
+  "url": "https://doi.org/10.1037/pspi0000193",
+  "finding": "Speakers trying to persuade talked louder and varied their volume, which made them seem more confident without seeming less sincere.",
+  "tip": "Vary your volume on purpose. Get louder on the claim you believe most."
+ },
+ {
+  "id": "confident-voice",
+  "topic": "Confidence",
+  "authors": "Jiang & Pell",
+  "year": 2017,
+  "title": "The sound of confidence and doubt",
+  "url": "https://doi.org/10.1016/j.specom.2017.01.011",
+  "finding": "Confident statements had a wider pitch and volume range and were louder. Doubtful ones were higher pitched, slower and had more pauses.",
+  "tip": "Widen your pitch range and drop filler phrases such as maybe or I think."
+ },
+ {
+  "id": "falling-tone",
+  "topic": "Confidence",
+  "authors": "Vaughan-Johnston et al.",
+  "year": 2024,
+  "title": "Falling Vocal Intonation Signals Speaker Confidence and Conditionally Boosts Persuasion",
+  "url": "https://doi.org/10.1177/01461672241262180",
+  "finding": "Ending a sentence with falling pitch instead of rising signaled confidence and made people think harder about the message.",
+  "tip": "Let your pitch fall at the end of statements so they do not sound like questions."
+ },
+ {
+  "id": "pitch-speed-confidence",
+  "topic": "Confidence",
+  "authors": "Guyer et al.",
+  "year": 2018,
+  "title": "Speech Rate, Intonation, and Pitch: Investigating the Bias and Cue Effects of Vocal Confidence on Persuasion",
+  "url": "https://doi.org/10.1177/0146167218787805",
+  "finding": "Speaking speed, sentence-ending intonation and pitch each changed how confident a speaker seemed, and that changed attitudes.",
+  "tip": "Work on one at a time: a steady pace, falling endings, then a slightly lower pitch."
+ },
+ {
+  "id": "business-charisma",
+  "topic": "Vocal variety",
+  "authors": "Niebuhr et al.",
+  "year": 2020,
+  "title": "What Makes Business Speakers Sound Charismatic?",
+  "url": "https://doi.org/10.25189/2675-4916.2020.v1.n1.id272",
+  "finding": "A comparison of keynotes by two chief executives linked sounding charismatic to melody, rhythm, emphasis, pausing and voice quality.",
+  "tip": "Mark three words in your script to stress, and a pause after each."
+ },
+ {
+  "id": "charisma-training",
+  "topic": "Practice",
+  "authors": "Antonakis, Fenley & Liechti",
+  "year": 2011,
+  "title": "Can Charisma Be Taught? Tests of Two Interventions",
+  "url": "https://doi.org/10.5465/amle.2010.0012",
+  "finding": "After training, managers and MBA students were rated as clearly more charismatic, so charisma can be learned.",
+  "tip": "Treat charisma as a skill. Record the same talk again after practising."
+ },
+ {
+  "id": "clicks-charisma",
+  "topic": "Filler words",
+  "authors": "Voss & Niebuhr",
+  "year": 2024,
+  "title": "Beautiful Noise? The Impact of Filled Pauses on the Perception of Speaker Charisma",
+  "url": "https://doi.org/10.1109/procomm61427.2024.00032",
+  "finding": "In investor pitches, tutting or clicking sounds hurt charisma ratings more than um or uh, especially for women.",
+  "tip": "Listen back for tongue clicks before sentences and start on a breath."
+ },
+ {
+  "id": "vocal-fry",
+  "topic": "Voice quality",
+  "authors": "Anderson et al.",
+  "year": 2014,
+  "title": "Vocal Fry May Undermine the Success of Young Women in the Labor Market",
+  "url": "https://doi.org/10.1371/journal.pone.0097506",
+  "finding": "In a large US sample, a creaky low voice (vocal fry) made speakers seem less competent, trustworthy and hirable, more so for young women. This describes listeners' judgments, not ability.",
+  "tip": "If your voice creaks at the end of sentences, try taking a breath before the last few words."
+ },
+ {
+  "id": "voice-intellect",
+  "topic": "Confidence",
+  "authors": "Schroeder & Epley",
+  "year": 2015,
+  "title": "The Sound of Intellect: Speech Reveals a Thoughtful Mind, Increasing a Job Candidate's Appeal",
+  "url": "https://doi.org/10.1177/0956797615572906",
+  "finding": "Employers judged candidates as more thoughtful and intelligent when they heard a pitch than when they read the same words. Adding video changed nothing.",
+  "tip": "For an interview or pitch, offer to talk instead of only sending text."
+ },
+ {
+  "id": "voice-vs-words",
+  "topic": "Tone and words",
+  "authors": "Kikutani & Ikemoto",
+  "year": 2025,
+  "title": "Processing of incongruent emotional expressions in voice and semantics: The dominant modality and integration",
+  "url": "https://doi.org/10.1177/17470218251330422",
+  "finding": "When the voice and the words showed different emotions, listeners hearing their own language leaned more on the words, though the voice still counted.",
+  "tip": "Do not rely on tone alone to signal feeling. Say it in words too."
+ },
+ {
+  "id": "voice-foreign",
+  "topic": "Tone and words",
+  "authors": "Kikutani & Ikemoto",
+  "year": 2022,
+  "title": "Detecting emotion in speech expressing incongruent emotional cues through voice and content",
+  "url": "https://doi.org/10.1080/02699931.2021.2021144",
+  "finding": "When words and voice clashed, people relied strongly on the voice in a second or unfamiliar language and less in their native one. Voice mattered most for sadness.",
+  "tip": "With listeners who are not native speakers, make sure your tone matches your words."
+ },
+ {
+  "id": "tone-speeds-words",
+  "topic": "Tone and words",
+  "authors": "Nygaard & Queen",
+  "year": 2008,
+  "title": "Communicating emotion: Linking affective prosody and word meaning",
+  "url": "https://doi.org/10.1037/0096-1523.34.4.1017",
+  "finding": "People recognized emotional words faster when the tone of voice matched their meaning.",
+  "tip": "Say good news in a bright voice. A matching tone makes words easier to take in."
+ },
+ {
+  "id": "excited",
+  "topic": "Nerves",
+  "authors": "Brooks",
+  "year": 2014,
+  "title": "Get excited: Reappraising pre-performance anxiety as excitement",
+  "url": "https://doi.org/10.1037/a0035325",
+  "finding": "People who told themselves \"I am excited\" before speaking, singing or maths felt more excited and performed better than people who tried to calm down.",
+  "tip": "Just before you start, say \"I am excited\" out loud instead of trying to relax."
+ },
+ {
+  "id": "visualize",
+  "topic": "Nerves",
+  "authors": "Ayres & Hopf",
+  "year": 1985,
+  "title": "Visualization: A means of reducing speech anxiety",
+  "url": "https://doi.org/10.1080/03634528509378623",
+  "finding": "Students asked to picture themselves giving an effective speech reported less anxiety than students who were not.",
+  "tip": "Spend a few minutes picturing the talk going well, step by step."
+ },
+ {
+  "id": "positive-imagery",
+  "topic": "Nerves",
+  "authors": "Landkroon et al.",
+  "year": 2021,
+  "title": "Future-Oriented Positive Mental Imagery Reduces Anxiety for Exposure to Public Speaking",
+  "url": "https://doi.org/10.1016/j.beth.2021.06.005",
+  "finding": "A short exercise imagining future talks going well lowered dread beforehand and distress during a virtual talk.",
+  "tip": "Imagine the room, your first line and a good reaction before you go on."
+ },
+ {
+  "id": "anxiety-treatment",
+  "topic": "Nerves",
+  "authors": "Ebrahimi et al.",
+  "year": 2019,
+  "title": "Psychological Interventions for the Fear of Public Speaking: A Meta-Analysis",
+  "url": "https://doi.org/10.3389/fpsyg.2019.00488",
+  "finding": "Psychological treatments for fear of public speaking work well, benefits often keep growing afterwards, and online formats did as well as face to face.",
+  "tip": "If fear keeps you from speaking, a short therapy program is worth trying, in person or online."
+ },
+ {
+  "id": "anxiety-exposure",
+  "topic": "Nerves",
+  "authors": "McWilliam et al.",
+  "year": 2025,
+  "title": "Review and Analysis of Successful PSA Interventions: An Applied Perspective",
+  "url": "https://doi.org/10.1080/00223980.2025.2459662",
+  "finding": "Across 42 interventions, exposure and changing anxious thoughts gave large reductions in speaking anxiety, with wide differences between studies.",
+  "tip": "Speak in small, low-stakes settings often, and build up."
+ },
+ {
+  "id": "vr-exposure",
+  "topic": "Nerves",
+  "authors": "Premkumar et al.",
+  "year": 2021,
+  "title": "The Effectiveness of Self-Guided Virtual-Reality Exposure Therapy for Public-Speaking Anxiety",
+  "url": "https://doi.org/10.3389/fpsyt.2021.694610",
+  "finding": "People who chose for themselves how hard a virtual audience was had less anxiety after the sessions and a month later.",
+  "tip": "Raise the difficulty yourself: alone, then a friend, then a small group."
+ },
+ {
+  "id": "practice-audience",
+  "topic": "Practice",
+  "authors": "Smith & Frymier",
+  "year": 2005,
+  "title": "Get 'Real': Does Practicing Speeches Before an Audience Improve Performance?",
+  "url": "https://doi.org/10.1080/01463370500270538",
+  "finding": "Students who practiced in front of people got higher scores than those who practiced alone, and larger practice audiences went with higher scores.",
+  "tip": "Do at least one full run in front of real people, the more the better."
+ },
+ {
+  "id": "rehearse-aloud",
+  "topic": "Practice",
+  "authors": "Menzel & Carrell",
+  "year": 1994,
+  "title": "The relationship between preparation and performance in public speaking",
+  "url": "https://doi.org/10.1080/03634529409378958",
+  "finding": "Better speeches went with more total preparation, more rehearsals for an audience, and rehearsing out loud. This was a correlation.",
+  "tip": "Rehearse out loud, not only in your head, and prepare speaking notes."
+ },
+ {
+  "id": "supportive-audience",
+  "topic": "Practice",
+  "authors": "Kroczek & Mühlberger",
+  "year": 2023,
+  "title": "Public speaking training in front of a supportive audience in Virtual Reality improves performance in real-life",
+  "url": "https://doi.org/10.1038/s41598-023-41155-9",
+  "finding": "Practicing for a friendly virtual audience led teachers to rate the later real talk as more confident than practicing for an unfriendly one.",
+  "tip": "Practice first for people who will encourage you."
+ },
+ {
+  "id": "feedback-after",
+  "topic": "Feedback",
+  "authors": "Chollet et al.",
+  "year": 2021,
+  "title": "Training public speaking with virtual social interactions: effectiveness of real-time feedback and delayed feedback",
+  "url": "https://doi.org/10.1007/s12193-021-00371-1",
+  "finding": "Personal feedback after a talk improved training results, while live feedback mainly made practice more motivating.",
+  "tip": "Review your recording afterwards and pick one personal thing to change."
+ },
+ {
+  "id": "self-review-first",
+  "topic": "Feedback",
+  "authors": "Zheng et al.",
+  "year": 2021,
+  "title": "Self-assessment first or peer-assessment first: effects of video-based formative practice on learners' English public speaking anxiety and performance",
+  "url": "https://doi.org/10.1080/09588221.2021.1946562",
+  "finding": "Learners who were more anxious did better when they reviewed their own video before getting comments from classmates.",
+  "tip": "If you are nervous, watch your own recording first and then ask others."
+ },
+ {
+  "id": "feedback-efficacy",
+  "topic": "Feedback",
+  "authors": "Ledford & Ashby-King",
+  "year": 2024,
+  "title": "Effective instructor feedback does not always promote better public speaking outcomes: the importance of self-efficacy",
+  "url": "https://doi.org/10.1080/03634523.2024.2430770",
+  "finding": "Good feedback was linked to less speaking anxiety mainly when it made students believe they could improve.",
+  "tip": "Ask for one strength and one fix, so feedback builds belief that you can improve."
+ },
+ {
+  "id": "slides-suppress",
+  "topic": "Slides",
+  "authors": "Wecker",
+  "year": 2012,
+  "title": "Slide presentations as speech suppressors: When and why learners miss oral information",
+  "url": "https://doi.org/10.1016/j.compedu.2012.01.013",
+  "finding": "With ordinary text-heavy slides people missed more of what was only spoken. Short, concise slides avoided the problem.",
+  "tip": "Cut slide text to a few words, so people listen to you."
+ },
+ {
+  "id": "key-terms",
+  "topic": "Slides",
+  "authors": "Adesope & Nesbit",
+  "year": 2012,
+  "title": "Verbal redundancy in multimedia learning environments: A meta-analysis",
+  "url": "https://doi.org/10.1037/a0026147",
+  "finding": "Showing key terms from the talk helped learning more than showing every word that was being said.",
+  "tip": "Put key words on the slide, not full sentences you then read."
+ },
+ {
+  "id": "redundant-feels-good",
+  "topic": "Slides",
+  "authors": "Fenesi & Kim",
+  "year": 2014,
+  "title": "Learners misperceive the benefits of redundant text in multimedia learning",
+  "url": "https://doi.org/10.3389/fpsyg.2014.00710",
+  "finding": "People felt they learned most from slides that repeated the speaker word for word, but understood more from slides with images or little text.",
+  "tip": "Do not judge your slides by what feels complete. Use pictures and few words."
+ },
+ {
+  "id": "assertion-evidence",
+  "topic": "Slides",
+  "authors": "Garner & Alley",
+  "year": 2013,
+  "title": "How the design of presentation slides affects audience comprehension: A case for the assertion-evidence approach",
+  "url": "https://www.ijee.ie/articles/Vol29-6/23_ijee2791ns.pdf",
+  "finding": "Engineering students understood and remembered more when each slide had a full-sentence claim as its heading and visual evidence below, not a topic title and bullets.",
+  "tip": "Write each slide title as one sentence stating the point, then show evidence."
+ },
+ {
+  "id": "long-quote",
+  "topic": "Slides",
+  "authors": "Wolfe et al.",
+  "year": 2023,
+  "title": "Advancing the Knowledge Base on Effective Presentation Slide Design: Three Pilot Studies",
+  "url": "https://doi.org/10.1177/00472816231169433",
+  "finding": "In small pilot studies, decorative diagrams added little and could mislead, and reading a long quotation word for word was worse than shortening it.",
+  "tip": "Shorten or paraphrase long quotes, and drop decorative graphics."
+ },
+ {
+  "id": "gestures-help",
+  "topic": "Gestures",
+  "authors": "Hostetter",
+  "year": 2011,
+  "title": "When do gestures communicate? A meta-analysis",
+  "url": "https://doi.org/10.1037/a0022128",
+  "finding": "Across 63 samples, gestures gave listeners a moderate boost in understanding, more for physical actions and when the gesture added something the words did not say.",
+  "tip": "Use your hands to show size, direction or steps instead of repeating your words."
+ },
+ {
+  "id": "illustrate-hands",
+  "topic": "Gestures",
+  "authors": "Cascio Rizzo, Berger & Zhou",
+  "year": 2026,
+  "title": "Talking with Your Hands: How Hand Gestures Influence Communication",
+  "url": "https://doi.org/10.1177/00222437251385922",
+  "finding": "In thousands of recorded presentations and in experiments, hand movements that illustrate the content made speakers seem more competent and persuasive.",
+  "tip": "Plan one gesture that draws your main idea in the air."
+ },
+ {
+  "id": "gesture-thinking",
+  "topic": "Gestures",
+  "authors": "Goldin-Meadow et al.",
+  "year": 2001,
+  "title": "Explaining Math: Gesturing Lightens the Load",
+  "url": "https://doi.org/10.1111/1467-9280.00395",
+  "finding": "People remembered more while explaining when they were free to gesture, which suggests moving your hands frees up thinking.",
+  "tip": "If you lose your place, free your hands. Do not grip the lectern."
+ },
+ {
+  "id": "gaze",
+  "topic": "Eye contact",
+  "authors": "Yokoyama & Daibo",
+  "year": 2012,
+  "title": "Effects of Gaze and Speech Rate on Receivers' Evaluations of Persuasive Speech",
+  "url": "https://doi.org/10.2466/07.11.21.28.pr0.110.2.663-676",
+  "finding": "A speaker who looked at viewers more was rated as more persuasive. Speaking slowly while rarely looking at them lowered trust.",
+  "tip": "Look up at one person for a full sentence, above all when you slow down."
+ },
+ {
+  "id": "conversational",
+  "topic": "Wording",
+  "authors": "Mayer et al.",
+  "year": 2004,
+  "title": "A Personalization Effect in Multimedia Learning: Students Learn Better When Words Are in Conversational Style Rather Than Formal Style",
+  "url": "https://doi.org/10.1037/0022-0663.96.2.389",
+  "finding": "Changing \"the\" to \"your\" in a dozen places of a narration helped students apply what they learned.",
+  "tip": "Talk to people as \"you\" and swap formal phrases for ones you would say to a friend."
+ },
+ {
+  "id": "stress-key-word",
+  "topic": "Clarity",
+  "authors": "Hahn",
+  "year": 2004,
+  "title": "Primary Stress and Intelligibility: Research to Motivate the Teaching of Suprasegmentals",
+  "url": "https://doi.org/10.2307/3588378",
+  "finding": "Listeners remembered more and liked a non-native speaker more when the main stress in each sentence fell on the right word.",
+  "tip": "Pick the one word that carries each sentence and lean on it."
+ },
+ {
+  "id": "accent-understood",
+  "topic": "Clarity",
+  "authors": "Derwing & Munro",
+  "year": 1997,
+  "title": "Accent, intelligibility, and comprehensibility: Evidence from four L1s",
+  "url": "https://doi.org/10.1017/s0272263197001010",
+  "finding": "Having a strong accent and being hard to understand turned out to be only partly related.",
+  "tip": "Do not try to erase your accent. Work on stress, rhythm and clear key words."
+ },
+ {
+  "id": "accent-bias",
+  "topic": "Clarity",
+  "authors": "Silaj et al.",
+  "year": 2023,
+  "title": "The impact of multimedia design and the accent of the instructor on student learning and evaluations of teaching",
+  "url": "https://doi.org/10.1002/acp.4143",
+  "finding": "Students learned the same amount from an instructor with a Mandarin accent as from one with an American accent, but rated the first less favorably.",
+  "tip": "If ratings of your accent sting, remember that people may still learn just as much from you."
+ },
+ {
+  "id": "humor-risk",
+  "topic": "Humor",
+  "authors": "Bitterly, Brooks & Schweitzer",
+  "year": 2017,
+  "title": "Risky business: When humor increases and decreases status",
+  "url": "https://doi.org/10.1037/pspi0000079",
+  "finding": "A joke that worked raised the speaker's status by signaling confidence and competence. An inappropriate joke lowered it.",
+  "tip": "Use a joke only if you have tried it on someone like your audience."
+ },
+ {
+  "id": "curse-expertise",
+  "topic": "Audience",
+  "authors": "Hinds",
+  "year": 1999,
+  "title": "The curse of expertise: The effects of expertise and debiasing methods on prediction of novice performance",
+  "url": "https://doi.org/10.1037/1076-898x.5.2.205",
+  "finding": "Experts were worse than people with middling skill at predicting how hard a task is for beginners, and warnings did not fix it.",
+  "tip": "Have a non-expert tell you where they got lost. Do not trust your own guess."
+ },
+ {
+  "id": "attention-myth",
+  "topic": "Attention",
+  "authors": "Wilson & Korn",
+  "year": 2007,
+  "title": "Attention during Lectures: Beyond Ten Minutes",
+  "url": "https://doi.org/10.1177/009862830703400202",
+  "finding": "A review found little support for the popular claim that attention drops after 10 to 15 minutes. People differ a lot.",
+  "tip": "Do not cut a talk because of the ten-minute rule. Watch your actual audience."
+ },
+ {
+  "id": "quiz-break",
+  "topic": "Attention",
+  "authors": "Szpunar, Khan & Schacter",
+  "year": 2013,
+  "title": "Interpolated memory tests reduce mind wandering and improve learning of online lectures",
+  "url": "https://doi.org/10.1073/pnas.1221764110",
+  "finding": "Short memory quizzes between parts of an online lecture cut mind wandering, increased note-taking and improved learning.",
+  "tip": "In a long talk stop every section and ask people to recall the main point."
+ }
+]

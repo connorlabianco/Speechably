@@ -45,6 +45,7 @@ jobs:
           node local.cjs &
           sleep 1
           node e2e/isolation.cjs
+          STUDIO_URL=http://127.0.0.1:8798 STUDIO_BROWSER=chromium node e2e/rag.cjs
       # The listening study and voice sharing against a local Worker, database and bucket.
       - run: npm run test:study
 

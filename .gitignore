@@ -28,6 +28,7 @@ Speechably/backend/.env   # Exclude backend .env specifically
 *.log 
 
 # Output
+coach-answers/
 uploads/
 temp/
 

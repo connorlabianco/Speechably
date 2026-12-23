@@ -793,6 +793,12 @@ fieldset {
 .feed p:nth-child(odd) {
   background: var(--wash);
 }
+.feed .source {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
 [role="alert"] {
   color: #a03228;
 }
@@ -1083,11 +1089,17 @@ footer {
   gap: 10px;
   cursor: pointer;
 }
+.coach .check {
+  margin: 14px 0 18px;
+  line-height: 1.5;
+}
+.coach .check input,
 .narrow .check input {
   width: 20px;
   height: 20px;
   margin: 0;
   accent-color: var(--accent);
+  flex-shrink: 0;
 }
 .study-note {
   display: flex;

@@ -192,6 +192,9 @@ Consequences for the app and the next step:
 - Gemini as the words rater. The shipped `fusion_config.json` is fitted for the local RoBERTa rater.
   With Gemini rating the words, refit before trusting conflict flags (see `training/FINETUNING.md`).
 
+- Whether the coach's answers are better with the research notes than without. `scripts/coach_answers.mjs` collects both
+  versions with your own Gemini key and makes a sheet for blind rating.
+
 ## 6. Known limitations
 
 - Transcript timestamps are approximate. They are snapped to pauses, but a word near a boundary can
@@ -199,6 +202,35 @@ Consequences for the app and the next step:
 - Voice calibration is population-level, so a naturally very low or very high voice can bias
   arousal and dominance. Per-user baselines from a user's own history are a natural next step.
 - `possible_sarcasm` is coaching wording for a mismatch, not a sarcasm detector (section 4).
+
+## 7. The coach's research search
+
+**Question.** When a speaker asks something, is a research note that helps among the three the coach receives?
+
+**Data.** 56 notes (`frontend/src/studio/coachNotes.json`) and 310 real question titles from five Stack Exchange sites
+(CC BY-SA). 54 questions have at least one useful note and 256 have none. The method was chosen on 40% and scored once on the
+other 60%. The plan was written before any search was run: [`reports/coach/plan.md`](../reports/coach/plan.md).
+
+| Method, on 32 unseen questions with a useful note | Useful note in the top three | MRR@10 |
+| --- | --- | --- |
+| Keyword search (BM25) | 0.56 [0.38, 0.72] | 0.48 |
+| all-MiniLM-L6-v2 | 0.69 [0.53, 0.84] | 0.59 |
+| bge-small-en-v1.5 | 0.72 [0.56, 0.88] | 0.63 |
+| **multi-qa-MiniLM-L6-cos-v1 (used)** | **0.75 [0.59, 0.88]** | **0.61** |
+| Keywords and MiniLM combined | 0.66 [0.50, 0.81] | 0.55 |
+
+Brackets are 95% bootstrap intervals over questions. The gain over keyword search is 0.19 in the top three (95% CI [0.03,
+0.34]) and 0.13 in MRR (95% CI [0.03, 0.24]). The three embedding models are too close to rank. The browser version returns
+the same 24 of 32 (`frontend/e2e/search_parity.cjs`), takes about 9 ms a question, and needs a few seconds to load.
+
+**What did not work.** A score cutoff was meant to keep the coach silent when no note fits. It hid useful notes too: with it,
+34% of answerable questions got a useful note and 88% of the others got none. So the app has no cutoff. Gemini is told to
+ignore notes that do not fit, and only cited notes are shown.
+
+**Limits.** The labels come from one pass without a second rater. Most questions are from academics, not from people using
+the app. The test is small, so the intervals are wide. The notes summarize abstracts, not full papers.
+
+Repeat it with `npm install --no-save @huggingface/transformers@3.8.1` and `node scripts/coach_search.mjs`.
 
 ## References
 
