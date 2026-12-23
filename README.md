@@ -19,7 +19,7 @@ coaching and a coach you can chat with.
 | Words channel (RoBERTa, fine-tuned here) | CCC **0.82** valence, 0.56 arousal, 0.52 dominance on the EmoBank test split (1,000 sentences) |
 | Speed in the browser, 2-minute recording, 4 desktop cores | 79 s and 1.9 GB of memory at peak |
 | Coach's research search, 32 unseen real questions with a useful note | A useful note in the top three for **75%** (95% CI [59%, 88%]), against 53% for keyword search |
-| Tests | 71 Python and 64 JavaScript, plus browser tests of the review, the coach, the study and voice sharing |
+| Tests | 71 Python and 67 JavaScript, plus browser tests of the review, the coach, the study and voice sharing |
 
 An earlier version of this page reported 0.93. That benchmark paired voices with sentences from another dataset, and its
 voices spoke only 12 neutral sentences, so it could not show that the voice score was partly reading the words. On speech
@@ -65,7 +65,9 @@ that runs in the browser (23 MB, or keyword search until it has loaded). If you 
 
 - The coach may cite only the sources it was given. The app removes any other citation number and links the cited papers
   under the reply. This stops invented references. It does not prove that a cited paper supports the sentence.
-- Each note states one finding from a paper's abstract, with a link. The practical tip beside it is ours.
+- Each note states one finding from a paper's abstract, with a link. The practical tips are ours, and the coach is told to give
+  them no citation.
+- When no note fits, the coach should cite nothing. It did so for 21 of 32 test questions, up from 0 of 20 in the first version.
 - The search was tested on real questions from Stack Exchange that were labelled before any search was run. Whether the notes
   make Gemini's answers better is not measured yet. Details: [Benchmarks, section 7](docs/BENCHMARKS.md#7-the-coachs-research-search).
 
@@ -194,7 +196,7 @@ Voice sharing is a separate choice: nothing is uploaded unless the person says y
 
 | Measure | Value |
 | --- | --- |
-| Automated tests | 71 Python and 64 JavaScript |
+| Automated tests | 71 Python and 67 JavaScript |
 | CI | Tests, frontend build with warnings as errors, cross-origin isolation check, the study and sharing flow against a local Worker, Docker build |
 
 ## Run it

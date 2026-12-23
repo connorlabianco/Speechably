@@ -1,0 +1,142 @@
+{
+ "about": "Counts are [k, n, 95% Wilson low, high]. planned: a citation counts only if the FITS line allows it. in_the_app: every supplied study the reply used, as the app shows it (decided after the results).",
+ "model": "gemini-3.5-flash-lite",
+ "date": "2026-12-23",
+ "first_run_as_released": {
+  "useful_note_cited": [
+   24,
+   32,
+   0.579,
+   0.867
+  ],
+  "nothing_cited_when_none_fits": [
+   0,
+   20,
+   0.0,
+   0.161
+  ]
+ },
+ "compared_on_the_40%": {
+  "current": {
+   "planned": {
+    "useful_note_cited": [
+     17,
+     22,
+     0.566,
+     0.899
+    ],
+    "nothing_cited_when_none_fits": [
+     2,
+     22,
+     0.025,
+     0.278
+    ]
+   },
+   "in_the_app": {
+    "useful_note_cited": [
+     17,
+     22,
+     0.566,
+     0.899
+    ],
+    "nothing_cited_when_none_fits": [
+     2,
+     22,
+     0.025,
+     0.278
+    ]
+   }
+  },
+  "strict": {
+   "planned": {
+    "useful_note_cited": [
+     17,
+     22,
+     0.566,
+     0.899
+    ],
+    "nothing_cited_when_none_fits": [
+     11,
+     22,
+     0.307,
+     0.693
+    ]
+   },
+   "in_the_app": {
+    "useful_note_cited": [
+     17,
+     22,
+     0.566,
+     0.899
+    ],
+    "nothing_cited_when_none_fits": [
+     11,
+     22,
+     0.307,
+     0.693
+    ]
+   }
+  },
+  "check": {
+   "planned": {
+    "useful_note_cited": [
+     13,
+     22,
+     0.387,
+     0.767
+    ],
+    "nothing_cited_when_none_fits": [
+     21,
+     22,
+     0.782,
+     0.992
+    ]
+   },
+   "in_the_app": {
+    "useful_note_cited": [
+     13,
+     22,
+     0.387,
+     0.767
+    ],
+    "nothing_cited_when_none_fits": [
+     15,
+     22,
+     0.473,
+     0.836
+    ]
+   }
+  }
+ },
+ "chosen": "check",
+ "final_on_the_60%": {
+  "planned": {
+   "useful_note_cited": [
+    14,
+    32,
+    0.282,
+    0.607
+   ],
+   "nothing_cited_when_none_fits": [
+    29,
+    32,
+    0.758,
+    0.968
+   ]
+  },
+  "in_the_app": {
+   "useful_note_cited": [
+    20,
+    32,
+    0.453,
+    0.771
+   ],
+   "nothing_cited_when_none_fits": [
+    21,
+    32,
+    0.483,
+    0.796
+   ]
+  }
+ }
+}

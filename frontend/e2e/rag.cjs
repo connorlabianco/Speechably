@@ -23,7 +23,7 @@ const real = process.env.SEARCH_MODEL === "real";
         return r.abort();
       });
     const sent = [];
-    let reply = "Say it with excitement [1]. Invented claim [42].";
+    let reply = "FITS: 1\n\nSay it with excitement [1]. Invented claim [42].";
     await context.route("https://generativelanguage.googleapis.com/**", (route) => {
       sent.push(route.request().postDataJSON());
       return route.fulfill({
@@ -88,9 +88,10 @@ const real = process.env.SEARCH_MODEL === "real";
     console.log("first answer after", Date.now() - t, "ms");
     assert.match(first, /all 300 lines/);
     assert.match(first, /Sentence number 299 of the talk/);
-    assert.match(first, /\[3\] Study/);
+    assert.match(first, /STUDIES\n\[1\] [^\n]+\n\[2\] [^\n]+\n\[3\] /);
     assert.doesNotMatch(first, /earlier talk/, "past talks stay out until chosen");
     assert.equal(vectors > 0, real, "search model " + (real ? "did not run" : "ran while blocked"));
+    assert.doesNotMatch(await page.locator(".feed").innerText(), /FITS/);
     assert.match(await page.locator(".feed p").nth(1).innerText(), /excitement \[1\]\. Invented claim\./);
     const links = page.locator(".feed a.source");
     assert.equal(await links.count(), 1);

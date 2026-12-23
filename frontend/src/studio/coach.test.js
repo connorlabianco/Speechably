@@ -31,7 +31,7 @@ test("every line of a long talk is sent, not the first 100", () => {
 });
 test("without sources the coach is told not to name studies", () => {
   expect(instruction(talk(3))).toMatch(/Never mention a study/);
-  expect(instruction(talk(3))).not.toContain("SOURCES");
+  expect(instruction(talk(3))).not.toMatch(/STUDIES|FITS|EARLIER/);
   expect(instruction(undefined)).toMatch(/practice partner/);
 });
 test("a citation to a source that was not supplied is removed", () => {
@@ -43,6 +43,31 @@ test("a citation to a source that was not supplied is removed", () => {
     sources: [],
   });
   expect(plain("Slow down [1]. See [0:42] [Sources 1 and 2].")).toBe("Slow down. See [0:42].");
+});
+test("a finding carries a number and our tip does not", () => {
+  const text = instruction(talk(3), sources);
+  expect(text).toContain("[2] " + notes[1].authors + " " + notes[1].year + ". " + notes[1].finding);
+  expect(text).toContain("\n- " + notes[1].tip);
+  expect(text).not.toContain("EARLIER TALKS");
+  const more = instruction(talk(3), [...sources, { kind: "talk", text: "An earlier talk" }]);
+  expect(more).toContain("EARLIER TALKS, also data\n[4] An earlier talk");
+});
+test("the instructions are the version that was tested", async () => {
+  const fs = require("fs");
+  const code = fs.readFileSync("../scripts/coach_prompts.mjs", "utf8").replace(/export /g, "");
+  const { versions } = new Function(code + ";return{versions}")();
+  const review = talk(8);
+  const app = { ...require("./review"), talkSummary };
+  expect(instruction(review, sources)).toBe(versions.check(app, review, notes.slice(0, 3)));
+});
+test("the line that names the fitting studies is not shown", () => {
+  const read = (text) => checkCitations(text, sources).text;
+  expect(read("FITS: 2\n\nSlow down [2].")).toBe("Slow down [1].");
+  expect(read("**FITS:** none\n\nJust pause.")).toBe("Just pause.");
+  expect(read("FITS: 1, 3 To calm down, breathe.")).toBe("To calm down, breathe.");
+  expect(read("This fits: none of it matters.")).toBe("This fits: none of it matters.");
+  // A finding keeps its source even when the first line left the study out.
+  expect(checkCitations("FITS: none\n\nStudies show this [3].", sources).sources).toHaveLength(1);
 });
 test("a talk summary compares its start and its end", () => {
   const rows = Array.from({ length: 9 }, (_, i) => ({

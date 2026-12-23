@@ -225,8 +225,13 @@ the same 24 of 32 (`frontend/e2e/search_parity.cjs`), takes about 9 ms a questio
 
 **What did not work.** A score cutoff was meant to keep the coach silent when no note fits. It hid useful notes too: with it,
 34% of answerable questions got a useful note and 88% of the others got none. So the app has no cutoff and leaves the
-choice to Gemini. That does not work well yet: in a first run it cited a note for 20 of 20 questions where none fits
-([plan and results](../reports/coach/answers_plan.md)).
+choice to Gemini.
+
+**Does Gemini cite only what fits?** Not at first: it cited a note for 20 of 20 questions where none fits. Three versions of
+the instructions were compared on the 40%, and the best was scored on the 60% with `gemini-3.5-flash-lite`. As the app shows
+citations, it now cites nothing for 21 of 32 such questions, and it cites a useful note for 20 of 32 questions that have one,
+down from 24. So one in three off-topic questions still gets a study that does not answer it. How citations are counted was changed after
+the results: [plan and results](../reports/coach/answers_plan.md).
 
 **Limits.** The labels come from one pass without a second rater. Most questions are from academics, not from people using
 the app. The test is small, so the intervals are wide. The notes summarize abstracts, not full papers.

@@ -43,7 +43,7 @@ const strip = (s) => s.replace(/^import [\s\S]*?;$/gm, "").replace(/^export /gm,
 const app = new Function(
   "sample",
   ["review", "search", "coachContext"].map((f) => strip(read(`frontend/src/studio/${f}.js`))).join("\n") +
-    ";return{demo,noteText,similarity,pick,noteSource,instruction,talkSummary,format,flag,pace,plain}",
+    ";return{demo,noteText,similarity,pick,talkSummary,format,flag,pace,plain}",
 )(json("frontend/src/sample.json"));
 const key = process.env.GEMINI_API_KEY;
 if (!key) throw Error("Set GEMINI_API_KEY first.");
@@ -115,10 +115,13 @@ async function answers(label, list, version, arm) {
     const numbers = [...reply.matchAll(/\[(?:stud(?:y|ies)\s*|sources?\s*)?([\d\s,;and]+)\]/gi)].flatMap((m) =>
       (m[1].match(/\d+/g) || []).map(Number),
     );
-    const cited = [...new Set(numbers.filter((n) => allowed.includes(n) && found[n - 1]))].map((n) => found[n - 1].id);
+    // cited: only what the FITS line allows. shown: every supplied study the reply used, as the app shows it.
+    const ids = (ok) => [...new Set(numbers.filter((n) => found[n - 1] && ok(n)))].map((n) => found[n - 1].id);
+    const cited = ids((n) => allowed.includes(n)),
+      shown = ids(() => true);
     const row = {
       q: q.site + q.id, version, arm, model, question: q.question, relevant: q.relevant,
-      supplied: found.map((n) => n.id), raw, text: app.plain(reply), cited,
+      supplied: found.map((n) => n.id), raw, text: app.plain(reply), cited, shown,
       invented: numbers.filter((n) => n < 1 || n > found.length).length,
     };
     all.push(row);
@@ -137,6 +140,10 @@ const result = (version, useful, none) => {
     useful_note_cited: [count(a, helped), a.length],
     nothing_cited_when_none_fits: [count(b, (r) => !r.cited.length), b.length],
     useful_note_supplied: [count(a, (r) => r.supplied.some((id) => r.relevant.includes(id))), a.length],
+    in_the_app: {
+      useful_note_cited: [count(a, (r) => r.shown.some((id) => r.relevant.includes(id))), a.length],
+      nothing_cited_when_none_fits: [count(b, (r) => !r.shown.length), b.length],
+    },
     invented_numbers: count([...a, ...b], (r) => r.invented),
     score: +((count(a, helped) / a.length + count(b, (r) => !r.cited.length) / b.length) / 2).toFixed(3),
   };
