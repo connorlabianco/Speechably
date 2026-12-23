@@ -90,6 +90,11 @@ for (const [i, q] of asked.entries()) {
       models.shift();
       r = await ask();
     }
+    // 5xx means Gemini is busy, so wait and ask again.
+    for (let n = 1; r.status >= 500 && n <= 8; n++) {
+      await new Promise((ok) => setTimeout(ok, Number(process.env.RETRY_MS || 15000) * n));
+      r = await ask();
+    }
     if (!r.ok) {
       const why = { 404: "this key cannot use " + models[0], 429: "usage limit reached, run again later", 400: "check the key", 403: "check the key" };
       console.log(`\nStopped at ${id}: ${why[r.status] || "Gemini answered " + r.status}. ${saved().length} answers saved in ${out}`);
