@@ -45,7 +45,10 @@ const app = new Function(
 )(json("frontend/src/sample.json"));
 const key = process.env.GEMINI_API_KEY;
 if (!key) throw Error("Set GEMINI_API_KEY first.");
-const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+// The app's own models, in its order. The first one this key can use answers every question.
+const models = process.env.GEMINI_MODEL
+  ? [process.env.GEMINI_MODEL]
+  : [...read("frontend/src/studio/Coach.js").matchAll(/^\s*"(gemini-[\w.-]+)",$/gm)].map((m) => m[1]);
 const notes = json("frontend/src/studio/coachNotes.json");
 const test = json("reports/coach/questions.json").questions.filter((q) => q.split === "test");
 // All test questions with a useful note, and 20 without one to see whether the coach still cites.
@@ -61,6 +64,7 @@ const docs = [];
 for (const n of notes) docs.push(await vector(app.noteText(n)));
 
 mkdirSync(out, { recursive: true });
+if (saved().length) models.splice(0, models.length, saved()[0].model);
 const done = new Set(saved().map((a) => a.q + a.arm));
 const pause = Number(process.env.PAUSE_MS || 7000);
 for (const [i, q] of asked.entries()) {
@@ -70,8 +74,8 @@ for (const [i, q] of asked.entries()) {
   for (const arm of ["notes", "plain"]) {
     if (done.has(id + arm)) continue;
     const sources = arm === "notes" ? found.map((n) => app.noteSource(notes[n])) : [];
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    const ask = () => fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${models[0]}:generateContent`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -81,8 +85,14 @@ for (const [i, q] of asked.entries()) {
         }),
       },
     );
+    let r = await ask();
+    while (r.status === 404 && models.length > 1 && !saved().length) {
+      models.shift();
+      r = await ask();
+    }
     if (!r.ok) {
-      console.log(`Stopped at ${id}: Gemini answered ${r.status}. Finished answers are saved. Run again later.`);
+      const why = { 404: "this key cannot use " + models[0], 429: "usage limit reached, run again later", 400: "check the key", 403: "check the key" };
+      console.log(`\nStopped at ${id}: ${why[r.status] || "Gemini answered " + r.status}. ${saved().length} answers saved in ${out}`);
       process.exit(1);
     }
     const raw = (await r.json()).candidates?.[0]?.content?.parts?.map((p) => p.text).join(" ") || "";
@@ -91,7 +101,7 @@ for (const [i, q] of asked.entries()) {
     appendFileSync(
       log,
       JSON.stringify({
-        q: id, arm, model, question: q.question, useful: q.relevant.length > 0, raw, text,
+        q: id, arm, model: models[0], question: q.question, useful: q.relevant.length > 0, raw, text,
         cited: cited.map((s) => s.title),
         useful_cited: cited.filter((s) => q.relevant.includes(notes.find((n) => n.url === s.url).id)).length,
         invented_numbers: numbers.filter((n) => n < 1 || n > sources.length).length,
