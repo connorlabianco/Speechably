@@ -31,7 +31,8 @@ model, and the average of four development measures is 0.881 against 0.885.
 Intervals resample voices and sentences. Version 2 with the accurate model reached 0.799 on the five voices; the same
 new method on the accurate model reaches 0.956, so the smaller fast model ships.
 
-**How far to trust a flag.** Simulated talks of 100 lines, 10 of them mismatches, on the same five voices:
+**How far to trust a flag.** Simulated talks of 100 lines, on the same five voices. That 10 of the 100 are mismatches is an
+assumption, and every share of right flags depends on it:
 
 | Flags | Right [95% CI] | Mismatches covered |
 |---|---|---|
@@ -40,10 +41,12 @@ new method on the accurate model reaches 0.956, so the smaller fast model ships.
 | Possible | 47% [30, 96] | 60% |
 | Three strongest in a talk | 78% | |
 
+With 3 mismatches in 100 lines instead, the three strongest flags are right 59% of the time. The real rate has not been measured.
+
 In talks with no mismatch, 56% still show a possible flag and 7% a strong one.
 
 **Caution.** Leaving out the per-user adjustment was decided after the final test. The locked version with it scored 0.955.
-The strong and possible labels were set on development voices, then described on voices already used once. All voices here
+The strong and possible labels were set on development voices to meet chosen targets (80% of strong flags right), then described on voices already used once. All voices here
 act. The final sets are used up, so a later version needs new recordings.
 
 **Browser version.** The app stores the voice model in 4 bits (113 MiB) and the words model in 8 bits. The rule, set before the check,

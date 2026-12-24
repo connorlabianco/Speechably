@@ -89,12 +89,13 @@ move by about 0.01 when the model is refitted on other speakers.
 | Neutral as its own class | The model had never been given a neutral voice | +0.026 |
 | Middle layers instead of the last | The last layer favors words over tone | +0.019 |
 | A small network, with vocoded copies of the training clips | Tone cues are not purely linear | +0.025 |
-| 30 audiobook readers as neutral examples | Neutral false flags jumped from 10% on synthetic voices to 37% on real ones | 37% to 11% on two development voices |
+| 30 audiobook readers as neutral examples | Neutral false flags jumped from 10% on synthetic voices to 37% on real ones | 37% to 11% on two development voices, at a cost: mismatches caught fell from 77% to 50% |
 
 Tried and dropped: softening acted speech, contrastive learning, erasing word sentiment, per-speaker baselines, and adding
 the original CREMA-D recordings.
 
 **Final test**, scored once: two Expresso speakers and three EmoV-DB speakers, 651 mismatches and 719 matches.
+The version fixed before this test scored 0.955 (95% CI [0.923, 0.982]). The "Now" column is a variant chosen after seeing the results.
 
 | | Previous, fast | Previous, accurate | Now |
 | --- | --- | --- | --- |
@@ -103,12 +104,16 @@ the original CREMA-D recordings.
 | Neutral lines wrongly flagged (six voices) | 45% | 29% | **6%** |
 | Matching lines wrongly flagged | 18% | 3% | **3%** |
 | Neutral lines wrongly flagged, 80 audiobook readers | 44% | 39% | **1%** |
-| Flags that are right, if 10 of 100 lines are mismatches | 10% | 10% | **55%** |
-| Right among the three strongest flags in such a talk | 33% | not measured | **78%** |
+| Flags that are right, assuming 10 of 100 lines are mismatches | 10% | 10% | **55%** |
+| Right among the three strongest flags, same assumption | 33% | not measured | **78%** |
 
 - The choice to leave out a per-user adjustment was made after seeing these results. With it, AUROC is 0.955, more
   mismatches are caught (84%) and more neutral lines are flagged (15%).
-- Strong flags were right 93% of the time (95% CI [68, 100]) but cover only 1 in 10 mismatches.
+- The last two rows, and the 93% (95% CI [68, 100]) of strong flags that were right, assume 10 mismatches in 100 lines. How common they
+  are in real talks has not been measured. With 3 in 100, the three strongest flags are right 59% of the time, not 78%.
+- Strong flags cover only 1 in 10 mismatches.
+- The cutoffs were set on synthetic and acted voices to meet targets that were chosen, not measured: 10% of neutral voices flagged,
+  and 80% of strong flags right. They have not been checked on real talks.
 - Contamination was checked. Audiobook readers who had helped train the encoder were replaced by 80 others, and exposing
   the encoder to the test clips on purpose did not raise the score. That check used the adjusted version (-0.015, 95% CI
   [-0.041, 0.004]); without the adjustment the scores were 0.943 after the test clips and 0.952 after unrelated speech.
