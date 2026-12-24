@@ -19,13 +19,14 @@ positive, p_v and p_w, from logistic regressions fitted on held-out data, and
     p_incongruent = p_v (1 - p_w) + (1 - p_v) p_w      (the polarities differ)
 
 scaled by voice reliability. On 64 unseen CREMA-D speakers paired with EmoBank
-text this reaches AUROC 0.93, against 0.64 for v1. The residual model below
+text this reaches AUROC 0.93, against 0.64 for the distance method. The residual model below
 still types each conflict (which direction the voice departs), and on real
 sitcom sarcasm (MUStARD) its non-directional score is the one that carries
 signal (0.665 vs 0.50), because sarcastic lines there sound *more* upbeat.
 
 The "residual" method:
-v1 of this module put both channels on a 0-1 scale, took the Euclidean
+The "distance" method, called v1 in this file, follows Jing & Laban (2026). It
+put both channels on a 0-1 scale, took the Euclidean
 distance between them, and turned it into a probability with a hand-set
 two-component Gaussian mixture. That has three problems:
 

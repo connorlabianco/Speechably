@@ -125,10 +125,14 @@ It is not a test of natural sarcasm; section 4 is.
 
 Test: 64 speakers, 1,585 clips, 305 sentences, 6,340 pairs.
 
+The *distance method* is the first one built for this version, before the polarity method replaced it. It follows Jing and Laban (2026):
+the distance between voice and words in valence, arousal and dominance, turned into a probability by a two-part Gaussian mixture.
+Ours uses other models and gives dominance half weight, so this is not a test of their system. The April 2025 hackathon app did not compare voice and words.
+
 | Method | Calib AUROC | **Test AUROC [95% CI]** | Balanced acc.* | ECE |
 |---|---|---|---|---|
-| v1 as shipped (distance + hand-set GMM) | 0.610 | 0.640 [0.624, 0.654] | 0.587 | 0.319 |
-| v1 + its own calibration script | 0.530 | 0.593 [0.571, 0.612] | 0.557 | 0.238 |
+| Distance method, hand-set values | 0.610 | 0.640 [0.624, 0.654] | 0.587 | 0.319 |
+| Distance method, mixture fitted | 0.530 | 0.593 [0.571, 0.612] | 0.557 | 0.238 |
 | Baseline: absolute valence gap | 0.601 | 0.637 [0.612, 0.658] | 0.598 | – |
 | v2 residual ("how unusual is this voice for these words") | 0.618 | 0.630 [0.613, 0.644] | 0.610 | 0.055 |
 | v2 residual, dimension weights learned | 0.648 | 0.659 [0.637, 0.679] | 0.629 | 0.026 |
@@ -139,10 +143,10 @@ Test: 64 speakers, 1,585 clips, 305 sentences, 6,340 pairs.
 \*At the threshold chosen on the calibration split by Youden's J. Max-F1 is a degenerate choice at 50%
 prevalence, because flagging everything already scores F1 = 0.667.
 
-- Paired difference, v2 polarity − v1 as shipped, on the same speakers: **ΔAUROC = +0.287
+- Paired difference, v2 polarity − distance method with hand-set values, on the same speakers: **ΔAUROC = +0.287
   [0.269, 0.305]**. In every one of 1,000 bootstrap resamples, v2 was ahead.
 - Per speaker: v2 polarity median AUROC 0.929, 10th percentile 0.857, worst speaker 0.78. For
-  v1: median 0.644, 10th percentile 0.557, worst 0.48.
+  the distance method: median 0.644, 10th percentile 0.557, worst 0.48.
 - Version 2 ships the method with the best **calibration** AUROC (polarity). The choice was made
   before looking at test.
 - Running each test pair through the app's own `fuse_utterances` with the shipped config
@@ -152,7 +156,7 @@ prevalence, because flagging everything already scores F1 = 0.667.
   pairs the flagged types are mostly `possible_sarcasm` and `flat_delivery`.
 
 What it tells you: on clean, acted speech, voice-vs-words polarity disagreement is detectable far
-better than v1 managed. Most of the gain comes from calibrating each channel to its own decision
+better than the distance method managed. Most of the gain comes from calibrating each channel to its own decision
 boundary instead of comparing raw scores from two raters with different scales.
 
 ## 4. Real sarcasm, zero-shot: MUStARD
@@ -164,7 +168,7 @@ speakers. The shipped config was applied unchanged; nothing was tuned on MUStARD
 |---|---|---|
 | v2 polarity (shipped) | 0.500 [0.455, 0.533] | 0.52 / 0.48 / 0.77 |
 | v2 residual (unusualness) | **0.665** [0.600, 0.706] | 0.57 / 0.72 / 0.85 |
-| v1 as shipped | 0.641 [0.567, 0.704] | 0.54 / 0.68 / 0.95 |
+| Distance method, hand-set values | 0.641 [0.567, 0.704] | 0.54 / 0.68 / 0.95 |
 | Words valence alone | 0.533 [0.482, 0.610] | |
 | Voice valence alone (lower = more negative) | 0.300 [0.255, 0.368] | |
 
@@ -264,5 +268,6 @@ stop following. `scripts/pace_reference.py`, `reports/pace.json`.
 - Goncalves et al. (2024). Odyssey 2024 Speech Emotion Recognition Challenge: Dataset, Baseline Framework, and Results. Source of the voice model.
 - Ben-David et al. (2016). Prosody and semantics are separate but not separable channels in the perception of emotional speech. *JSLHR* 59(1).
 - Chen et al. (2026). When Vocal Tone and Literal Meaning Diverge: An Acoustic-Semantic Incongruity Study for Large Audio-Language Models (CREMA-ASIS). arXiv:2608.28966.
+- Jing and Laban (2026). Incongruence-Aware Evaluation of Multimodal Speech Emotion Recognition in Audio Large Language Models. arXiv:2610.40883.
 - Huang et al. (2026). When Tone and Words Disagree: Towards Robust SER under Acoustic-Semantic Conflict. arXiv:2601.04564.
 - Li et al. (2025). InconVAD: A Two-Stage Dual-Tower Framework for Multimodal Emotion Inconsistency Detection. arXiv:2509.20140.

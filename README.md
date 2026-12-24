@@ -116,7 +116,8 @@ the original CREMA-D recordings.
   CI [-0.031, 0.004]).
 
 **Earlier benchmark.** Version 2 (December 2026) used calibrated polarity probabilities and scored 0.926 on
-CREMA-D voices paired with EmoBank text, against 0.640 for version 1. The full comparison and its flaw are in
+CREMA-D voices paired with EmoBank text, against 0.640 for the distance method it replaced (after Jing and Laban 2026, with
+hand-set values). The April 2025 hackathon app did not compare voice and words. The full comparison and its flaw are in
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md). The optional Python server still runs version 2.
 
 ## Voice scores on the server
@@ -148,7 +149,7 @@ version 2 configuration was applied unchanged; nothing was tuned on it. The curr
 | --- | --- | --- |
 | Polarity (version 2) | 0.500 [0.455, 0.533] | 0.52 / 0.48 / 0.77 |
 | Residual: unusual voice for these words | 0.665 [0.600, 0.706] | 0.57 / 0.72 / 0.85 |
-| v1 as shipped | 0.641 [0.567, 0.704] | 0.54 / 0.68 / 0.95 |
+| Distance method, hand-set values | 0.641 [0.567, 0.704] | 0.54 / 0.68 / 0.95 |
 | Words' valence alone | 0.533 [0.482, 0.610] | 0.61 / 0.50 / 0.63 |
 | Voice's valence alone (lower = more negative) | 0.300 [0.255, 0.368] | 0.38 / 0.24 / 0.10 |
 
@@ -294,4 +295,4 @@ To measure on your own recordings, see `training/FINETUNING.md`.
 - On the server option, uploaded media is deleted after analysis; only the transcript and scores are stored.
 - Training and evaluation ran on UCSB's Pod cluster.
 
-MIT licence. v1, the April 2025 hackathon version, is tagged `v1-hackathon`.
+MIT licence. The April 2025 hackathon app is tagged `v1-hackathon`.
