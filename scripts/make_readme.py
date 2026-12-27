@@ -31,7 +31,8 @@ def read(p):
 
 
 def lines(*patterns):
-    files = {f for p in patterns for f in glob.glob(path(p), recursive=True) if "node_modules" not in f and "vendor" not in f}
+    skip = ("node_modules", "vendor", "/public/ort", "/public/transformers")  # libraries, some of them downloaded by the build
+    files = {f for p in patterns for f in glob.glob(path(p), recursive=True) if not any(k in f.replace(os.sep, "/") for k in skip)}
     return sum(sum(1 for _ in open(f, encoding="utf-8")) for f in files if ".test." not in f and "/tests/" not in f)
 
 

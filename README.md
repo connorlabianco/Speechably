@@ -125,7 +125,7 @@ Measured in headless Chromium on 4 cores of an Intel Xeon Gold 6148, one run eac
 
 | Measure | Value |
 | --- | --- |
-| Lines of code | 5,128 React and CSS, 5,717 browser inference, 621 Worker, 3,382 Python server, 5,117 training and export |
+| Lines of code | 5,128 React and CSS, 905 browser inference, 621 Worker, 3,382 Python server, 5,117 training and export |
 | Automated tests | 84 Python, 83 JavaScript, plus end-to-end browser tests |
 | CI | Tests, production build with warnings as errors, cross-origin isolation in a real browser, study and sharing flows against a local Worker, Docker build, number check |
 | Model files | Checked against SHA-256 hashes before use |
