@@ -42,7 +42,7 @@ jobs:
           REACT_APP_API_URL: /api
       # Built app in headless Chromium: cross-origin isolation headers, the inference worker's module
       # graph and the bundled fusion code (no model pack needed).
-      - run: npm install --no-save --no-audit --no-fund playwright@1.56.1 && npx playwright install --with-deps chromium
+      - run: npm install --no-save --no-audit --no-fund playwright@1.66.1 && npx playwright install --with-deps chromium
       - run: |
           node local.cjs &
           sleep 1
