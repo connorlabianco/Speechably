@@ -169,6 +169,20 @@ function utterancesFromVad(vad, duration, maxWindow) {
   return out;
 }
 
+// Rows that fail `ok` have no usable length. Their words are kept: they join the line before, or the next one.
+export function keepWords(rows, ok) {
+  const out = [];
+  let waiting = "";
+  for (const r of rows) {
+    if (ok(r)) {
+      out.push(waiting ? { ...r, text: `${waiting} ${r.text}` } : r);
+      waiting = "";
+    } else if (out.length) out[out.length - 1] = { ...out[out.length - 1], text: `${out[out.length - 1].text} ${r.text}` };
+    else waiting = `${waiting} ${r.text}`.trim();
+  }
+  return out;
+}
+
 // Transcript rows -> analysis units (segmentation.build_utterances). Returns { utterances, textOk }.
 export function buildUtterances(raw, vad, duration, snapTol = 0.8, minSpeech = 1.2, maxWindow = 10) {
   const pauses = vad.pauses();
@@ -180,10 +194,10 @@ export function buildUtterances(raw, vad, duration, snapTol = 0.8, minSpeech = 1
     const text = String(r.text ?? "").trim();
     s = Math.max(0, Math.min(s, duration));
     e = Math.max(0, Math.min(e, duration));
-    if (e - s < 0.05 || !text) continue;
-    items.push({ start: s, end: e, text });
+    if (text) items.push({ start: s, end: e, text });
   }
   items.sort((a, b) => a.start - b.start);
+  items = keepWords(items, (u) => u.end - u.start >= 0.05);
   if (!items.length) return { utterances: utterancesFromVad(vad, duration, maxWindow), textOk: false };
   for (const u of items) {
     u.start = snap(u.start, pauses, snapTol);
@@ -198,7 +212,8 @@ export function buildUtterances(raw, vad, duration, snapTol = 0.8, minSpeech = 1
       b.start = mid;
     }
   }
-  items = items.filter((u) => u.end - u.start > 0.05).map((u) => trimToSpeech(u, vad));
+  items = keepWords(items, (u) => u.end - u.start > 0.05).map((u) => trimToSpeech(u, vad));
+  if (!items.length) return { utterances: utterancesFromVad(vad, duration, maxWindow), textOk: false };
   const merged = [];
   for (const u of items) {
     const prev = merged[merged.length - 1];

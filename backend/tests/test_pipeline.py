@@ -271,3 +271,15 @@ def test_polarity_method_flags_opposite_polarity():
     sweet = fuse_utterances([make(0, {"valence": 0.85, "arousal": 0.6, "dominance": 0.55}, words_pos)], cfg)[0]
     assert sour["p_incongruent"] > 0.5 > sweet["p_incongruent"]
     assert sour["status"] == "incongruent" and sour["conflict"]["type"] == "possible_sarcasm"
+
+
+def test_short_line_whose_ends_snap_to_one_pause_keeps_its_words():
+    sr = seg.SR
+    x = np.full(8 * sr, 1e-4, np.float32)
+    for s, e in ((0.2, 2.4), (3.6, 7.6)):
+        t = np.arange(int(s * sr), int(e * sr))
+        x[t] = 0.3 * np.sin(2 * np.pi * 180 * t / sr)
+    raw = [{"start": 0.2, "end": 2.4, "text": "Good morning,"}, {"start": 2.7, "end": 3.2, "text": "everyone."},
+           {"start": 3.6, "end": 7.6, "text": "Thanks for coming today."}]
+    utts, ok = seg.build_utterances(raw, seg.detect_speech(x), 8.0)
+    assert ok and " ".join(u.text for u in utts) == "Good morning, everyone. Thanks for coming today."

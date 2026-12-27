@@ -1,37 +1,298 @@
-[
-    {
-        "end":  5.825,
-        "text":  "Good morning, everyone. Thanks for making the time to be here.",
-        "start":  0
-    },
-    {
-        "end":  14.095,
-        "text":  "Six months ago, we asked a simple question. Why does scheduling a meeting take so many emails?",
-        "start":  5.825
-    },
-    {
-        "end":  20.565,
-        "text":  "Today, I\u0027m thrilled to introduce our new scheduling tool.",
-        "start":  14.095
-    },
-    {
-        "end":  26.26,
-        "text":  "It finds a time that works for your whole team, even across time zones.",
-        "start":  20.565
-    },
-    {
-        "end":  30.444375,
-        "text":  "In our pilot, we cut the average wait from three days to just twenty minutes.",
-        "start":  26.26
-    },
-    {
-        "end":  35.809375,
-        "text":  "That means fewer interruptions, and more time for the work that matters.",
-        "start":  30.444375
-    },
-    {
-        "end":  38.669375,
-        "text":  "Let\u0027s take a look at how it works.",
-        "start":  35.809375
-    }
-]
+{
+ "version": "tone-1",
+ "rows": [
+  {
+   "start": 0.09,
+   "end": 0.86,
+   "text": "Good morning, everyone.",
+   "status": "uncertain",
+   "voice": {
+    "valence": 0.626,
+    "arousal": 0.336,
+    "dominance": 0.37
+   },
+   "words": {
+    "valence": 0.843,
+    "arousal": 0.553,
+    "dominance": 0.542,
+    "confidence": 0.6,
+    "lexical_intensity": 0.954,
+    "sarcasm_possible": false
+   },
+   "tone": {
+    "unhappy": 0.2489,
+    "neutral": 0.6554,
+    "happy": 0.0958
+   },
+   "word_tone": {
+    "unhappy": 0.0002,
+    "neutral": 0.0646,
+    "happy": 0.9351
+   },
+   "outcome": "unsure",
+   "mismatch_score": 0.1431,
+   "conflict": null
+  },
+  {
+   "start": 2.88,
+   "end": 5.01,
+   "text": "Thanks for making the time to be here.",
+   "status": "congruent",
+   "voice": {
+    "valence": 0.642,
+    "arousal": 0.339,
+    "dominance": 0.384
+   },
+   "words": {
+    "valence": 0.921,
+    "arousal": 0.664,
+    "dominance": 0.49,
+    "confidence": 0.85,
+    "lexical_intensity": 1,
+    "sarcasm_possible": false
+   },
+   "tone": {
+    "unhappy": 0.117,
+    "neutral": 0.8805,
+    "happy": 0.0025
+   },
+   "word_tone": {
+    "unhappy": 0,
+    "neutral": 0.0217,
+    "happy": 0.9783
+   },
+   "outcome": "neutral",
+   "mismatch_score": 0.112,
+   "conflict": null
+  },
+  {
+   "start": 5.91,
+   "end": 9.17,
+   "text": "Six months ago, we asked a simple question.",
+   "status": "incongruent",
+   "voice": {
+    "valence": 0.548,
+    "arousal": 0.337,
+    "dominance": 0.383
+   },
+   "words": {
+    "valence": 0.516,
+    "arousal": 0.407,
+    "dominance": 0.593,
+    "confidence": 0.85,
+    "lexical_intensity": 0.258,
+    "sarcasm_possible": false
+   },
+   "tone": {
+    "unhappy": 0.1949,
+    "neutral": 0.7942,
+    "happy": 0.0109
+   },
+   "word_tone": {
+    "unhappy": 0.1074,
+    "neutral": 0.7025,
+    "happy": 0.1901
+   },
+   "outcome": "neutral",
+   "mismatch_score": 0.0152,
+   "conflict": null
+  },
+  {
+   "start": 10.08,
+   "end": 14.87,
+   "text": "Why does scheduling a meeting take so many emails? Today,",
+   "status": "congruent",
+   "voice": {
+    "valence": 0.396,
+    "arousal": 0.335,
+    "dominance": 0.385
+   },
+   "words": {
+    "valence": 0.487,
+    "arousal": 0.404,
+    "dominance": 0.345,
+    "confidence": 0.85,
+    "lexical_intensity": 0.265,
+    "sarcasm_possible": false
+   },
+   "tone": {
+    "unhappy": 0.0799,
+    "neutral": 0.9145,
+    "happy": 0.0055
+   },
+   "word_tone": {
+    "unhappy": 0.0862,
+    "neutral": 0.7879,
+    "happy": 0.1259
+   },
+   "outcome": "neutral",
+   "mismatch_score": 0.003,
+   "conflict": null
+  },
+  {
+   "start": 15.39,
+   "end": 19.02,
+   "text": "I'm thrilled to introduce our new scheduling tool.",
+   "status": "incongruent",
+   "voice": {
+    "valence": 0.556,
+    "arousal": 0.304,
+    "dominance": 0.357
+   },
+   "words": {
+    "valence": 1,
+    "arousal": 0.909,
+    "dominance": 0.906,
+    "confidence": 0.85,
+    "lexical_intensity": 1,
+    "sarcasm_possible": false
+   },
+   "tone": {
+    "unhappy": 0.2896,
+    "neutral": 0.7076,
+    "happy": 0.0028
+   },
+   "word_tone": {
+    "unhappy": 0,
+    "neutral": 0.0027,
+    "happy": 0.9973
+   },
+   "outcome": "mismatch",
+   "strength": "possible",
+   "rank": 0,
+   "mismatch_score": 0.286,
+   "conflict": {
+    "type": "sour_on_positive",
+    "message": "Your words sound positive, but your voice may not. Lift the phrase that carries the good news."
+   }
+  },
+  {
+   "start": 20.63,
+   "end": 25.04,
+   "text": "It finds a time that works for your whole team, even across time zones.",
+   "status": "incongruent",
+   "voice": {
+    "valence": 0.512,
+    "arousal": 0.335,
+    "dominance": 0.379
+   },
+   "words": {
+    "valence": 0.688,
+    "arousal": 0.447,
+    "dominance": 0.676,
+    "confidence": 0.85,
+    "lexical_intensity": 0.522,
+    "sarcasm_possible": false
+   },
+   "tone": {
+    "unhappy": 0.0615,
+    "neutral": 0.935,
+    "happy": 0.0035
+   },
+   "word_tone": {
+    "unhappy": 0.008,
+    "neutral": 0.3148,
+    "happy": 0.6772
+   },
+   "outcome": "neutral",
+   "mismatch_score": 0.0388,
+   "conflict": null
+  },
+  {
+   "start": 26.29,
+   "end": 29.89,
+   "text": "In our pilot, we cut the average weight from three days to just 20 minutes.",
+   "status": "incongruent",
+   "voice": {
+    "valence": 0.48,
+    "arousal": 0.397,
+    "dominance": 0.431
+   },
+   "words": {
+    "valence": 0.618,
+    "arousal": 0.408,
+    "dominance": 0.707,
+    "confidence": 0.85,
+    "lexical_intensity": 0.328,
+    "sarcasm_possible": false
+   },
+   "tone": {
+    "unhappy": 0.0189,
+    "neutral": 0.9391,
+    "happy": 0.042
+   },
+   "word_tone": {
+    "unhappy": 0.0291,
+    "neutral": 0.5068,
+    "happy": 0.4641
+   },
+   "outcome": "neutral",
+   "mismatch_score": -0.01,
+   "conflict": null
+  },
+  {
+   "start": 30.52,
+   "end": 35,
+   "text": "That means fewer interruptions, and more time for the work that matters.",
+   "status": "incongruent",
+   "voice": {
+    "valence": 0.498,
+    "arousal": 0.342,
+    "dominance": 0.391
+   },
+   "words": {
+    "valence": 0.62,
+    "arousal": 0.445,
+    "dominance": 0.548,
+    "confidence": 0.85,
+    "lexical_intensity": 0.335,
+    "sarcasm_possible": false
+   },
+   "tone": {
+    "unhappy": 0.0324,
+    "neutral": 0.9659,
+    "happy": 0.0016
+   },
+   "word_tone": {
+    "unhappy": 0.0213,
+    "neutral": 0.5101,
+    "happy": 0.4686
+   },
+   "outcome": "neutral",
+   "mismatch_score": 0.0138,
+   "conflict": null
+  },
+  {
+   "start": 35.88,
+   "end": 37.52,
+   "text": "Let's take a look at how it works.",
+   "status": "congruent",
+   "voice": {
+    "valence": 0.479,
+    "arousal": 0.369,
+    "dominance": 0.401
+   },
+   "words": {
+    "valence": 0.522,
+    "arousal": 0.336,
+    "dominance": 0.534,
+    "confidence": 0.85,
+    "lexical_intensity": 0.457,
+    "sarcasm_possible": false
+   },
+   "tone": {
+    "unhappy": 0.2121,
+    "neutral": 0.7438,
+    "happy": 0.044
+   },
+   "word_tone": {
+    "unhappy": 0.0681,
+    "neutral": 0.7624,
+    "happy": 0.1696
+   },
+   "outcome": "neutral",
+   "mismatch_score": 0.0171,
+   "conflict": null
+  }
+ ]
+}

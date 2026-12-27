@@ -1,0 +1,70 @@
+{
+ "data": "EmoBank official split",
+ "sentences": {
+  "train": 8062,
+  "dev": 999,
+  "test": 1000
+ },
+ "test_ccc": {
+  "valence": {
+   "fine_tuned": 0.821,
+   "fine_tuned_ci95": [
+    0.797,
+    0.843
+   ],
+   "baseline": 0.493,
+   "baseline_ci95": [
+    0.443,
+    0.54
+   ],
+   "gain": 0.328,
+   "gain_ci95": [
+    0.281,
+    0.377
+   ],
+   "baseline_features": "words and characters",
+   "baseline_penalty": 0.3162,
+   "baseline_dev": 0.533
+  },
+  "arousal": {
+   "fine_tuned": 0.562,
+   "fine_tuned_ci95": [
+    0.505,
+    0.612
+   ],
+   "baseline": 0.324,
+   "baseline_ci95": [
+    0.26,
+    0.385
+   ],
+   "gain": 0.238,
+   "gain_ci95": [
+    0.182,
+    0.296
+   ],
+   "baseline_features": "words and characters",
+   "baseline_penalty": 0.3162,
+   "baseline_dev": 0.394
+  },
+  "dominance": {
+   "fine_tuned": 0.524,
+   "fine_tuned_ci95": [
+    0.466,
+    0.576
+   ],
+   "baseline": 0.186,
+   "baseline_ci95": [
+    0.124,
+    0.245
+   ],
+   "gain": 0.338,
+   "gain_ci95": [
+    0.27,
+    0.407
+   ],
+   "baseline_features": "words and characters",
+   "baseline_penalty": 0.3162,
+   "baseline_dev": 0.232
+  }
+ }
+}

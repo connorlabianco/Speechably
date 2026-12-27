@@ -1,0 +1,17 @@
+id,value,meaning,used_in,class,evidence,how,inputs,uncertainty,reason,decided_by,status,logged
+chance_auroc,0.5,AUROC of a score that carries no information,README.md; docs/BENCHMARKS.md,derived,Definition of AUROC: chance that a random positive ranks above a random negative,"Ties count half, so a constant or random score gives one half",,,,,valid,2026-12-26
+chance_three,0.33,"Balanced accuracy of guessing, or of always giving one answer, among three groups",README.md; docs/BENCHMARKS.md,derived,Definition of balanced accuracy,1 / 3,,,,,valid,2026-12-26
+interval_level,95%,Level of every interval,README.md; docs/BENCHMARKS.md,structural,training/external/measures.py: interval() takes the 2.5th and 97.5th percentile of the resamples,,,,"Convention, so that intervals can be compared with other papers. No decision depends on it",,valid,2026-12-26
+bits,4,"Bits per weight of the browser voice model; also processor cores used for the speed test, and test speakers the voice model had heard",README.md; docs/BENCHMARKS.md,structural,"browser_export/quantize_q4_all.py; reports/tone_model.json, real_browser/machine; reports/voice_head.json lists the 14 test speakers",4 of the 14 test speakers are also in the CREMA-D recordings used to distil the voice model,,,,,valid,2026-12-26
+minutes,2,Length in minutes of the recording in the speed test,README.md,structural,"reports/tone_model.json, real_browser/speed: recording_s = 120",120 / 60,,,,,valid,2026-12-26
+node,22,Node version that the app and its tests need,README.md,structural,".github/workflows/ci.yml, node-version",,,,,,valid,2026-12-26
+licence,4.0,Version of the Creative Commons licences,README.md,structural,"Licence names given by EmoBank, LibriSpeech, Expresso and AMI",,,,,,valid,2026-12-26
+cpu,6148,Name of the processor in the speed test,README.md,structural,"reports/tone_model.json, real_browser/machine",,,,,,valid,2026-12-26
+ccc,1,Largest possible concordance correlation,docs/BENCHMARKS.md,derived,Definition of the concordance correlation coefficient,It is 1 only when every prediction equals its rating,,,,,valid,2026-12-26
+mrr,10,How many results MRR@10 looks at,docs/BENCHMARKS.md,structural,scripts/coach_search.mjs,,,,,,valid,2026-12-26
+test_speakers,14,Test speakers in CREMA-ASIS,docs/BENCHMARKS.md,structural,"reports/voice_head.json, test/speakers",,,,,,valid,2026-12-26
+window,15,Seconds over which pace is measured,docs/BENCHMARKS.md,structural,"reports/pace.json, limits/seconds",,,,,,valid,2026-12-26
+old_pace,180,"Words a minute above which an earlier version said ""fast""",docs/BENCHMARKS.md,structural,"reports/pace.json, share_over_180",,,,Named only to show how many stretches of TED talks are above it. The app no longer uses it,,valid,2026-12-26
+questions,310,Questions collected for the coach search,docs/BENCHMARKS.md,derived,"reports/coach/search.json, questions","Development 22 + 102, test 32 + 154",,,,,valid,2026-12-26
+dev_share,40%,Share of the questions used to choose the search method,docs/BENCHMARKS.md,structural,"reports/coach/plan.md; reports/coach/search.json, questions",(22 + 102) / 310,,,,,valid,2026-12-26
+download,0.3,Size in GB of the models the browser downloads,README.md,measured,"browser_export/build_browser_pack.py (voice 113 MiB, words 120 MiB) and the two pinned Whisper files (docs/STUDIO.md)","Sum of the file sizes, rounded to one digit",,,,,valid,2026-12-26

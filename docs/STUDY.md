@@ -19,8 +19,8 @@ phase, and voice sharing is offered. Set either to `off` and deploy to stop it. 
 3. **Does the listening tutorial lead more visitors to analyze their own recording than the sample review does?** A
    standard A/B test: each new visitor gets one page at random. Measure: share who finish an analysis within a week.
 
-Question 1 is the main one. Offline tests used acted speech, and on spontaneous speech they showed no benefit from
-the voice (docs/BENCHMARKS.md), so this is the evidence that is missing.
+Question 1 is the main one. The tone model does well on acted speech, weakly on TV and video that people rated, and showed no
+benefit on everyday video ([Benchmarks](BENCHMARKS.md)). Whether its flags help in real talks is the evidence that is missing.
 
 The coach has its own A/B test, with its own plan: [COACH_TEST.md](COACH_TEST.md). People are split for it separately, so the two
 tests do not disturb each other.
@@ -62,7 +62,7 @@ While the study runs, people can react to the label of the line they are looking
 
 | Label | Question | Answers |
 | --- | --- | --- |
-| Mismatch or matched | Do you agree? | Thumbs up or down. After a thumbs down: it fit, something's off, not sure |
+| App-flagged mismatch, or matched | Do you agree? | Thumbs up or down. After a thumbs down: it fit, something's off, not sure |
 | Neutral voice | Did it sound neutral? | Thumbs up or down |
 | Fast stretch, asked next to the tone label | Does this part feel too fast? | Thumbs up or down. Length and word count are those of the stretch |
 | Can't tell | How did it sound to you? | It fit, something's off, not sure |
@@ -169,20 +169,14 @@ phase, and that is the only way to detect small differences.
 
 ## Labels for the everyday clips
 
-`python scripts/study_labels.py` turns the answers into two files that are kept apart. In the main phase it refuses to run until
-the planned number of listeners is in. Add `--phase pilot` to use the pilot's answers.
-
-| File | Holds | Use |
-| --- | --- | --- |
-| `labels_people.csv` | People's answers only. No model score, and no sign of which clips the model picked | Testing a model |
-| `labels_training.csv` | The model's guess, moved up or down by each clear answer | Training a later version, never testing |
+`python scripts/study_labels.py` turns the answers into `labels_people.csv`: people's answers only, with no model score and no sign of
+which clips the model picked. In the main phase it refuses to run until the planned number of listeners is in. Add `--phase pilot` to
+use the pilot's answers. An earlier version also wrote training labels that started from the model's own guess. That was removed,
+because a model's guess is not evidence about a clip.
 
 - With 28 clips of each kind, five clear answers for every clip takes more than 140 listeners, or about 300 visitors.
 - A clip needs five clear answers. It is labeled "off" or "fits" if at least three in four agree. Otherwise it stays
   "people disagree" and is not used for training.
-- The model's starting guess is 93% for a strong flag, 47% for a possible one and 3% for no flag. These come from acted speech
-  and assume 1 line in 10 is a mismatch. Each listener is assumed to be right 75% of the time. For a possible flag, 4 of 5 people
-  saying "off" gives 96%, and 1 of 5 gives 3%.
 - `reports/clip_split.json` puts half the clips aside for testing later versions. Whole speakers go to one half, and it was
   fixed before any answer existed. New clips must be assigned the same way.
 - Not counted: people who took part before, and those who missed both known clips.

@@ -1,0 +1,401 @@
+{
+ "model": "tone-1, 4-bit, as shipped",
+ "date": "2026-12-26",
+ "acted_voices": {
+  "clips": 240,
+  "groups": {
+   "negative": 160,
+   "neutral": 40,
+   "positive": 40
+  },
+  "no_speech_found": 0,
+  "systems": {
+   "speechably": {
+    "balanced_accuracy": 0.502,
+    "ci95": [
+     0.431,
+     0.573
+    ],
+    "accuracy": 0.479,
+    "recall": {
+     "negative": 0.456,
+     "neutral": 0.725,
+     "positive": 0.325
+    },
+    "speechably_minus_this": null
+   },
+   "words alone": {
+    "balanced_accuracy": 0.442,
+    "ci95": [
+     0.369,
+     0.513
+    ],
+    "accuracy": 0.346,
+    "recall": {
+     "negative": 0.25,
+     "neutral": 0.7,
+     "positive": 0.375
+    },
+    "speechably_minus_this": [
+     0.06,
+     -0.048,
+     0.169
+    ]
+   },
+   "gemini_3_5_flash": {
+    "balanced_accuracy": 0.631,
+    "ci95": [
+     0.56,
+     0.704
+    ],
+    "accuracy": 0.662,
+    "recall": {
+     "negative": 0.694,
+     "neutral": 0.75,
+     "positive": 0.45
+    },
+    "speechably_minus_this": [
+     -0.129,
+     -0.231,
+     -0.029
+    ]
+   },
+   "gemini_3_8_flash": {
+    "balanced_accuracy": 0.702,
+    "ci95": [
+     0.635,
+     0.767
+    ],
+    "accuracy": 0.642,
+    "recall": {
+     "negative": 0.581,
+     "neutral": 0.875,
+     "positive": 0.65
+    },
+    "speechably_minus_this": [
+     -0.2,
+     -0.292,
+     -0.11
+    ]
+   },
+   "hopper_audio_perception_1": {
+    "balanced_accuracy": 0.792,
+    "ci95": [
+     0.729,
+     0.85
+    ],
+    "accuracy": 0.808,
+    "recall": {
+     "negative": 0.825,
+     "neutral": 0.9,
+     "positive": 0.65
+    },
+    "speechably_minus_this": [
+     -0.29,
+     -0.379,
+     -0.2
+    ]
+   },
+   "hume_prosody": {
+    "balanced_accuracy": 0.606,
+    "ci95": [
+     0.537,
+     0.671
+    ],
+    "accuracy": 0.475,
+    "recall": {
+     "negative": 0.344,
+     "neutral": 0.85,
+     "positive": 0.625
+    },
+    "speechably_minus_this": [
+     -0.104,
+     -0.196,
+     -0.015
+    ]
+   },
+   "inworld_voice_profile": {
+    "balanced_accuracy": 0.51,
+    "ci95": [
+     0.456,
+     0.567
+    ],
+    "accuracy": 0.383,
+    "recall": {
+     "negative": 0.256,
+     "neutral": 0.975,
+     "positive": 0.3
+    },
+    "speechably_minus_this": [
+     -0.008,
+     -0.087,
+     0.069
+    ]
+   },
+   "modal_inkling": {
+    "balanced_accuracy": 0.535,
+    "ci95": [
+     0.469,
+     0.602
+    ],
+    "accuracy": 0.471,
+    "recall": {
+     "negative": 0.406,
+     "neutral": 0.85,
+     "positive": 0.35
+    },
+    "speechably_minus_this": [
+     -0.033,
+     -0.129,
+     0.067
+    ]
+   },
+   "openai_realtime": {
+    "balanced_accuracy": 0.458,
+    "ci95": [
+     0.4,
+     0.519
+    ],
+    "accuracy": 0.354,
+    "recall": {
+     "negative": 0.25,
+     "neutral": 0.875,
+     "positive": 0.25
+    },
+    "speechably_minus_this": [
+     0.044,
+     -0.052,
+     0.135
+    ]
+   },
+   "oruk_resonance_2": {
+    "balanced_accuracy": 0.719,
+    "ci95": [
+     0.654,
+     0.779
+    ],
+    "accuracy": 0.65,
+    "recall": {
+     "negative": 0.581,
+     "neutral": 0.875,
+     "positive": 0.7
+    },
+    "speechably_minus_this": [
+     -0.217,
+     -0.302,
+     -0.129
+    ]
+   },
+   "tr_qwen3_5_omni_plus": {
+    "balanced_accuracy": 0.544,
+    "ci95": [
+     0.467,
+     0.621
+    ],
+    "accuracy": 0.525,
+    "recall": {
+     "negative": 0.506,
+     "neutral": 0.65,
+     "positive": 0.475
+    },
+    "speechably_minus_this": [
+     -0.042,
+     -0.152,
+     0.071
+    ]
+   },
+   "tr_voxtral_small": {
+    "balanced_accuracy": 0.481,
+    "ci95": [
+     0.406,
+     0.558
+    ],
+    "accuracy": 0.55,
+    "recall": {
+     "negative": 0.619,
+     "neutral": 0.475,
+     "positive": 0.35
+    },
+    "speechably_minus_this": [
+     0.021,
+     -0.083,
+     0.125
+    ]
+   }
+  },
+  "place": {
+   "rank": 9,
+   "of": 11,
+   "clearly_better": 5,
+   "no_clear_difference": 5,
+   "clearly_worse": 0
+  },
+  "recall_by_emotion": {
+   "angry": 0.25,
+   "disgusted": 0.425,
+   "fearful": 0.5,
+   "sad": 0.65,
+   "happy": 0.325,
+   "neutral": 0.725
+  },
+  "happy_above_unhappy_auroc": {
+   "current version": {
+    "auroc": 0.877,
+    "ci95": [
+     0.815,
+     0.925
+    ]
+   },
+   "previous fast version": {
+    "auroc": 0.902,
+    "ci95": [
+     0.841,
+     0.95
+    ]
+   },
+   "server model": {
+    "auroc": 0.917,
+    "ci95": [
+     0.865,
+     0.959
+    ]
+   },
+   "words alone": {
+    "auroc": 0.771,
+    "ci95": [
+     0.698,
+     0.843
+    ]
+   },
+   "loudness": {
+    "auroc": 0.567,
+    "ci95": [
+     0.474,
+     0.656
+    ]
+   },
+   "length": {
+    "auroc": 0.493,
+    "ci95": [
+     0.375,
+     0.608
+    ]
+   }
+  }
+ },
+ "rated_voices": {
+  "clips_labelled": 4403,
+  "clips_scored": 4403,
+  "no_speech_found": 6,
+  "videos": 145,
+  "opposite_signs": 285,
+  "same_sign": 2858,
+  "videos_in_main_measure": 145,
+  "clips_in_main_measure": 3143,
+  "main_auroc": {
+   "auroc": 0.624,
+   "ci95": [
+    0.591,
+    0.655
+   ]
+  },
+  "compared_inside_word_tone": {
+   "current version": {
+    "auroc": 0.642,
+    "ci95": [
+     0.601,
+     0.681
+    ],
+    "positive_words": 0.718,
+    "negative_words": 0.566
+   },
+   "previous fast version": {
+    "auroc": 0.632,
+    "ci95": [
+     0.597,
+     0.671
+    ],
+    "positive_words": 0.705,
+    "negative_words": 0.558,
+    "current_minus_this": [
+     0.01,
+     -0.028,
+     0.039
+    ]
+   },
+   "server model": {
+    "auroc": 0.658,
+    "ci95": [
+     0.625,
+     0.697
+    ],
+    "positive_words": 0.721,
+    "negative_words": 0.595,
+    "current_minus_this": [
+     -0.016,
+     -0.059,
+     0.02
+    ]
+   },
+   "loudness": {
+    "auroc": 0.488,
+    "ci95": [
+     0.44,
+     0.538
+    ],
+    "positive_words": 0.555,
+    "negative_words": 0.42,
+    "current_minus_this": [
+     0.154,
+     0.098,
+     0.209
+    ]
+   },
+   "length": {
+    "auroc": 0.514,
+    "ci95": [
+     0.478,
+     0.555
+    ],
+    "positive_words": 0.475,
+    "negative_words": 0.552,
+    "current_minus_this": [
+     0.128,
+     0.067,
+     0.186
+    ]
+   }
+  },
+  "by_part": {
+   "train": 0.616,
+   "valid": 0.629,
+   "test": 0.635
+  },
+  "voice_rating_explained_beyond_words": {
+   "current version": {
+    "added": 0.017,
+    "ci95": [
+     0.01,
+     0.025
+    ],
+    "words_alone": 0.533
+   },
+   "previous fast version": {
+    "added": 0.01,
+    "ci95": [
+     0.004,
+     0.016
+    ],
+    "words_alone": 0.533
+   },
+   "server model": {
+    "added": 0.016,
+    "ci95": [
+     0.01,
+     0.023
+    ],
+    "words_alone": 0.533
+   }
+  }
+ }
+}

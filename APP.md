@@ -1,21 +1,39 @@
-# Speechably Studio
+# Project status
 
-People rehearsing a talk can open a sample or analyze a recording, revisit a specific line and practice delivering it.
+**Purpose.** Someone rehearsing a talk can record it, find the lines worth another take, and practice them.
 
-## Local release
+**For.** Students and speakers who practice alone, on a laptop.
 
-- Reliability. Flask keeps its Python reference implementation. It preloads configured models, exposes readiness and supports account deletion. Server job polling now stops on persistent errors. The original server requires durable storage and Google configuration for real accounts.
-- Review. React provides a synchronized player, searchable transcript, editable text, pace and delivery charts, notes, practice, optional Gemini coaching that cites a short list of studies, a library, exports and a synthesized sample. Files remain on the device for local analysis. Cloud saves are explicit. Lines are labeled match, mismatch (strong or possible), neutral voice or can't tell.
-- Study. An optional listening tutorial, blind ratings and an A/B test, plus opt-in voice sharing with deletion. Both are on for the live site and can be switched off with one setting ([docs/STUDY.md](docs/STUDY.md)).
-- Inference. Whisper base.en (word timestamps, q8) transcribes in its own worker; the voice and text models then load from the SHA-256 checked pack. Segmentation and prosody are ports of the Python pipeline. The tone model runs only in the browser; the Python server keeps version 2 (docs/BENCHMARKS.md). With cross-origin isolation a 2-minute recording takes 79 s and 1.9 GB of memory on four desktop cores. Phones and hardware WebGPU are still unmeasured.
-- Cloudflare. Worker, D1 migration, Google authorization flow, library and deletion run in local development. Provider tests use a generated signing key.
+| In this version | Not yet |
+| --- | --- |
+| Transcript, pace, pauses and tone, computed in the browser | Phones, measured speed on ordinary laptops |
+| Review with player, search, editing, notes and exports | Languages other than English |
+| Line-by-line practice | Tone cutoffs fitted on real talks |
+| A coach that uses the visitor's own Gemini key | A coach without a key |
+| Optional Google sign-in and saved reviews | |
+| A listening study and a test of the coach, both collecting | Results from either |
 
-## Run and verify
+## How it is built
 
-See [Studio setup](docs/STUDIO.md) for source builds, local database setup, offline models, automated tests, privacy and deployment considerations. For the standalone package see [Local preview](frontend/LOCAL.md).
+React and Web Workers run the models. Whisper transcribes in its own worker, then the voice and words models load from files checked against SHA-256 hashes. A Cloudflare Worker serves the page,
+saved reviews (D1) and shared clips (R2). The Flask server is an optional second way to run the analysis and still uses version 2 of the method. Setup and deployment: [docs/STUDIO.md](docs/STUDIO.md).
+Preview without a cloud account: [frontend/LOCAL.md](frontend/LOCAL.md).
 
-The default review opens at the first flagged sample sentence. Real uploads open at the beginning. Guest reviews use IndexedDB on a single browser origin. Google accounts can explicitly save a review without audio. Flask history and Worker history remain separate.
+## Decisions
 
-## Validation and release gates
+| Date | Decision | Reason |
+| --- | --- | --- |
+| December 2026 | Keep voice and words in separate models | One model that hears both can answer from the words alone |
+| December 2026 | Read the voice model's inner layers instead of its score | The score followed the words ([Benchmarks, section 2](docs/BENCHMARKS.md#2-reading-the-voice-without-reading-the-words)) |
+| December 2026 | Label the tone feature experimental in the app | It works on acted speech. Two outside tests showed a weak effect and one showed none |
+| December 2026 | Quote the version fixed before the final test, not the live one | The live version was chosen after seeing the results |
+| December 2026 | Warn about looping transcripts by 30-second piece, and keep the result | One check over the whole text rejected long, normal talks |
 
-The local verification includes 79 Python tests, 28 React tests, 44 Node tests (one more runs with the private fixtures), a production React build, a headless-Chromium check of cross-origin isolation and the inference worker (also in CI), local D1 migration, desktop and mobile-width browser flows, offline transcription and simulated microphone, speech recognition and Gemini tests. Browser-versus-server agreement and speed were measured with the private pack (docs/STUDIO.md). A mobile viewport does not establish mobile hardware performance. Production Google sign-in, real microphone quality and trials with users are pending. Follow [docs/STUDY.md](docs/STUDY.md) before the first deploy.
+## Known problems
+
+- No evidence yet that the tone labels help with everyday talks. The study is the way to find out.
+- The tone model says "neutral" too often and misses most angry voices.
+- The cutoffs behind the tone labels were set on acted and synthetic voices.
+- Speed was measured on a server processor only.
+- Google sign-in, real microphones and deployment are not covered by automated tests.
+- The build tools (react-scripts) have known vulnerabilities. They are not part of what visitors download.

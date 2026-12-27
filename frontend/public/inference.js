@@ -3,6 +3,7 @@ import { fuse } from "./fusion.mjs";
 import { judge, rank, wordTone } from "./tone.mjs";
 import { scoreAudio, encodeText, wordsFromZ, wordCount, wordsToRows } from "./scoring.mjs";
 import { detectSpeech } from "./audio.mjs";
+import { repeatedParts, repeatWarning } from "./repeat.mjs";
 // WASM threads need cross-origin isolation (COOP/COEP headers); without it ORT runs on one thread.
 const threads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
 env.backends.onnx.wasm.wasmPaths = {
@@ -58,13 +59,6 @@ const textOptions = () => (lowMemory() ? {} : { extra: { session: { disable_quan
 // Whisper runs on WASM only. The 8-bit Whisper graphs on WebGPU produced a looping string of
 // unrelated tokens on a real desktop GPU (Chrome, Windows), while WASM transcribes correctly;
 // every accuracy and speed figure in docs/STUDIO.md is measured on WASM.
-// Text that gzip shrinks more than 2.4x is a decoding loop (the threshold faster-whisper uses).
-async function looping(text) {
-  if (text.length < 200 || typeof CompressionStream === "undefined") return false;
-  const raw = new TextEncoder().encode(text);
-  const zipped = await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
-  return raw.length / zipped.byteLength > 2.4;
-}
 
 async function transcribe(x, forceCPU) {
   const offline = (await get("/api/auth-config"))?.offline;
@@ -102,28 +96,32 @@ async function transcribe(x, forceCPU) {
       stride_length_s: 5,
       return_timestamps: "word",
     });
-    if (words.chunks?.length && !(await looping(words.text))) return words;
+    const parts = await repeatedParts(words.chunks);
+    if (words.chunks?.length && !parts.length) return { words, parts };
     // Greedy decoding occasionally returns nothing, or loops, on a clip with speech in it. One retry
     // decodes it differently: without chunking up to 30 s, with a shorter window beyond that.
     const again = await pipe(x, x.length > 30 * 16000
       ? { chunk_length_s: 20, stride_length_s: 4, return_timestamps: "word" }
       : { return_timestamps: "word" });
-    if (await looping(again.text))
-      throw Error("Transcription failed: the speech model repeated itself. Try a shorter or clearer recording.");
-    return again;
+    const left = await repeatedParts(again.chunks);
+    // Keep whichever repeats less. A transcript that still repeats is shown with a warning, not thrown away.
+    return !words.chunks?.length || (again.chunks?.length && left.length < parts.length)
+      ? { words: again, parts: left }
+      : { words, parts };
   };
   output = await run("wasm");
   await pipe.dispose();
-  const rows = wordsToRows(output.chunks, x.length / 16000);
+  const rows = wordsToRows(output.words.chunks, x.length / 16000);
   if (!rows.length)
     throw Error("No speech detected. Check the recording and try again.");
-  return { rows, device };
+  return { rows, device, warnings: output.parts.length ? [repeatWarning(output.parts)] : [] };
 }
 async function analyze({ buffer, rows, forceCPU, transcribeOnly }) {
   const [text, voice, c, tones] = await Promise.all(
     ["/models/text.json", "/models/voice.json", "/calibration.json", "/tone.json"].map(get),
   );
   let device = "saved audio scores";
+  let warnings = [];
   const timings = {};
   const lap = async (name, fn) => {
     const t = performance.now();
@@ -140,8 +138,8 @@ async function analyze({ buffer, rows, forceCPU, transcribeOnly }) {
     // A supplied transcript (a corrected one, or the transcribing worker's) is scored against the
     // audio as is; an empty one means Whisper heard no words, and the voice is scored on its own.
     if (Array.isArray(rows)) device = "supplied transcript";
-    else ({ rows, device } = await lap("transcribe_ms", () => transcribe(buffer, forceCPU)));
-    if (transcribeOnly) return { rows, device, timings };
+    else ({ rows, device, warnings } = await lap("transcribe_ms", () => transcribe(buffer, forceCPU)));
+    if (transcribeOnly) return { rows, device, timings, warnings };
   }
   const duration = buffer?.length / 16000;
   const partial = (warning) => ({
@@ -162,7 +160,7 @@ async function analyze({ buffer, rows, forceCPU, transcribeOnly }) {
           }
         : { ...r },
     )),
-    warnings: [warning],
+    warnings: [...warnings, warning],
     device,
     duration,
     timings,
@@ -224,7 +222,7 @@ async function analyze({ buffer, rows, forceCPU, transcribeOnly }) {
     timings.text_ms = Math.round(performance.now() - t);
     await net.release();
     rows = records;
-    return { rows: judge(fuse(rows, c), tones), device, duration, timings, threads, version: tones.version };
+    return { rows: judge(fuse(rows, c), tones), warnings, device, duration, timings, threads, version: tones.version };
   } catch (e) {
     return partial("Tone analysis failed. " + e.message);
   }

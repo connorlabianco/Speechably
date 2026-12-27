@@ -168,6 +168,21 @@ def _trim_to_speech(u: Utterance, vad: VadResult) -> Utterance:
     return Utterance(max(u.start, float(t[0]) - pad), min(u.end, float(t[-1]) + pad), u.text)
 
 
+def _keep_words(items: List[Utterance], ok) -> List[Utterance]:
+    """Lines that fail `ok` have no usable length. Their words are kept: they join the line before, or the next one."""
+    out: List[Utterance] = []
+    waiting = ""
+    for u in items:
+        if ok(u):
+            u.text, waiting = f"{waiting} {u.text}".strip(), ""
+            out.append(u)
+        elif out:
+            out[-1].text = f"{out[-1].text} {u.text}"
+        else:
+            waiting = f"{waiting} {u.text}".strip()
+    return out
+
+
 def build_utterances(raw: Optional[List[dict]],
                      vad: VadResult,
                      duration: float,
@@ -188,10 +203,10 @@ def build_utterances(raw: Optional[List[dict]],
             continue
         text = str(r.get("text", "")).strip()
         s, e = max(0.0, min(s, duration)), max(0.0, min(e, duration))
-        if e - s < 0.05 or not text:
-            continue
-        items.append(Utterance(s, e, text))
+        if text:
+            items.append(Utterance(s, e, text))
     items.sort(key=lambda u: u.start)
+    items = _keep_words(items, lambda u: u.end - u.start >= 0.05)
 
     if not items:
         return _utterances_from_vad(vad, duration, max_window), False
@@ -204,7 +219,9 @@ def build_utterances(raw: Optional[List[dict]],
         if b.start < a.end:
             mid = (a.end + b.start) / 2
             a.end, b.start = mid, mid
-    items = [_trim_to_speech(u, vad) for u in items if u.end - u.start > 0.05]
+    items = [_trim_to_speech(u, vad) for u in _keep_words(items, lambda u: u.end - u.start > 0.05)]
+    if not items:
+        return _utterances_from_vad(vad, duration, max_window), False
 
     # Merge utterances with too little speech into the closer neighbour.
     merged: List[Utterance] = []

@@ -1,4 +1,5 @@
-import { format, subtitles, normalize, flag, flagged, locate, note, paced, paceNote, FAST, SLOW, MODEL } from "./review";
+import { demo, format, subtitles, normalize, flag, flagged, locate, note, paced, paceNote, FAST, SLOW, MODEL } from "./review";
+import sample from "../sample.json";
 test("subtitle carry and duration", () => {
   expect(format(60)).toBe("1:00");
   expect(subtitles([{ text: "Hello", start: 59.9999, end: 61 }])).toContain(
@@ -71,4 +72,16 @@ test("pace needs 15 seconds of speech and stops at a long silence", () => {
 test("the limits are the measured ones", () => {
   const { limits } = JSON.parse(require("fs").readFileSync("../reports/pace.json", "utf8"));
   expect([FAST, SLOW]).toEqual([limits.fast, limits.slow]);
+});
+
+test("the example talk shows a real run of the app, not typed scores", () => {
+  const { rows, version } = sample;
+  expect(version).toBe(MODEL);
+  expect(demo.rows).toBe(rows);
+  for (const r of rows) {
+    const sum = r.tone.unhappy + r.tone.neutral + r.tone.happy;
+    expect(Math.abs(sum - 1)).toBeLessThan(0.001);
+    expect(r.mismatch_score).toBeCloseTo(-(r.tone.happy - r.tone.unhappy) * (r.word_tone.happy - r.word_tone.unhappy), 3);
+  }
+  expect(rows.map((r) => r.text).join(" ")).toMatch(/^Good morning, everyone\. Thanks/);
 });

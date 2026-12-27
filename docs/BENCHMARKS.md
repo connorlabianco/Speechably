@@ -1,276 +1,251 @@
 # Benchmarks
 
-## 0. Current model: tone against words where the two vary separately
+Every result below is read from a file in `reports/` when this page is built (`python scripts/make_readme.py`). Each section says
+what the data is, who decided the right answer, and what could make the number wrong.
 
-Run on 2026-12-21 and 2026-12-22 on UCSB's Pod cluster. Replaces section 3 as the measure of mismatch detection.
+One term is used three ways, always with its full name:
 
-**Why a new benchmark.** Section 3 pairs CREMA-D voices with EmoBank sentences. CREMA-D has 12 neutral sentences, so that
-test cannot show whether the voice score also reacts to what is said. It does: with CREMA-ASIS (Chen et al. 2026), where
-the same tones are spoken with positive, neutral and negative words, the version 2 voice score moved 0.18 when only the
-words changed and 0.07 when only the tone changed (accurate model). Its AUROC there is 0.58 (accurate) and 0.57 (fast).
+- **Built-in mismatch** between voice tone and word tone: the clip was made that way, for example a happy sentence spoken in an angry style.
+- **Rater-labelled mismatch:** people rated the voice and the words apart, and the two ratings disagree.
+- **App-flagged mismatch:** the app says so.
 
-**Data.** Fitting: 63 CREMA-ASIS speakers and 30 LibriSpeech readers. Choices and cutoffs: 14 other CREMA-ASIS speakers, two
-Expresso speakers, development halves of the rest. Final, scored once: Expresso ex03 and ex04, EmoV-DB bea, jenie and sam
-(josh for neutral lines only), EMIS, and half of CMU-MOSEI. No speaker is in two groups. The encoder itself had
-heard 4 of the 14 CREMA-ASIS speakers while it was distilled, with no measurable advantage (-0.011 [-0.031, 0.004]).
+## 1. Outside tests of the shipped voice model
 
-**Model.** `training/distill/fit_tone.py`. The script was checked by refitting: scores correlate 0.996 with the shipped
-model, and the average of four development measures is 0.881 against 0.885.
+Two public datasets that played no part in building the app. The [plan](../training/external/PLAN.md) was written before any score existed, nothing was tuned on either, and no
+cutoff is used. The model is the 4-bit file that the app ships.
 
-| Final test, fast model | Version 2 | Now | Change [95% CI] |
-|---|---|---|---|
-| Mismatch AUROC, 5 voices, 651 mismatches and 719 matches | 0.678 | **0.964** | +0.285 [0.210, 0.375] |
-| Mismatches flagged | 0.459 | 0.712 | +0.253 [0.170, 0.337] |
-| Neutral lines flagged, 6 voices | 0.447 | 0.064 | -0.383 [-0.500, -0.257] |
-| Matching lines flagged | 0.184 | 0.028 | -0.157 [-0.259, -0.058] |
-| Flags that are right, 10 mismatches among 90 neutral lines | 0.102 | 0.553 | +0.450 [0.259, 0.871] |
-| Neutral lines flagged, 80 LibriSpeech readers | 0.435 | 0.011 | -0.424 |
-| EMIS, other synthetic voices, AUROC | 0.555 | 0.703 | |
-| **CMU-MOSEI, spontaneous speech: variation explained beyond the words** | 0.010 | 0.002 [-0.001, 0.006] | **no benefit shown** |
+**Voice against words, rated by people.** CH-SIMS v2.0 (Liu et al. 2022): 4,403 clips from 145 videos: films, TV series, interviews and vlogs, in Mandarin. Raters
+judged the voice with the words blurred, and the words from the transcript alone. In 285 clips the two ratings have opposite signs: these are the rater-labelled mismatches. In
+2,858 they have the same sign. The app's words model reads only English, so the raters' word rating takes its place, and this tests the voice half alone.
 
-Intervals resample voices and sentences. Version 2 with the accurate model reached 0.799 on the five voices; the same
-new method on the accurate model reaches 0.956, so the smaller fast model ships.
+- **The score is above chance and weak:** AUROC **0.624**, 95% CI [0.591, 0.655], videos resampled. The four combinations count equally, so the words alone score 0.5.
+- **It is not measurably better than version 2,** as the table shows. The large gain on acted and synthetic speech (sections 2 and 3) did not show up here.
 
-**How far to trust a flag.** Simulated talks of 100 lines, on the same five voices. That 10 of the 100 are mismatches is an
-assumption, and every share of right flags depends on it:
+| Ranked inside positive and inside negative words | AUROC [95% CI] | Positive words | Negative words | Current version minus this [95% CI] | Raters' voice rating explained beyond their word rating, in percent |
+| --- | --- | --- | --- | --- | --- |
+| **Current version** | 0.642 [0.601, 0.681] | 0.718 | 0.566 |  | 1.7% [1.0, 2.5] |
+| Version 2, fast | 0.632 [0.597, 0.671] | 0.705 | 0.558 | +0.010 [−0.028, 0.039] | 1.0% [0.4, 1.6] |
+| Version 2, accurate | 0.658 [0.625, 0.697] | 0.721 | 0.595 | −0.016 [−0.059, 0.020] | 1.6% [1.0, 2.3] |
+| Loudness alone | 0.488 [0.440, 0.538] | 0.555 | 0.420 | +0.154 [0.098, 0.209] |  |
+| Length alone | 0.514 [0.478, 0.555] | 0.475 | 0.552 | +0.128 [0.067, 0.186] |  |
 
-| Flags | Right [95% CI] | Mismatches covered |
-|---|---|---|
-| All | 51% [33, 100] | 71% |
-| Strong (score at least 0.879) | 93% [68, 100] | 11% |
-| Possible | 47% [30, 96] | 60% |
-| Three strongest in a talk | 78% | |
+What could make this wrong: the voice model learned from English, much of the set is acted for television, and blurring the words may blur the voice too.
 
-With 3 mismatches in 100 lines instead, the three strongest flags are right 59% of the time. The real rate has not been measured.
+**Naming the tone of a voice, against published systems.** VocalAffectBench (Debaupte et al. 2026): 240 English recordings by people asked to perform an emotion, checked by
+one reviewer. Angry, disgusted, fearful and sad count as unhappy. Balanced accuracy is the mean of the three shares found, so guessing scores 0.33. The other systems' answers are the
+ones published with the dataset.
 
-In talks with no mismatch, 56% still show a possible flag and 7% a strong one.
+| System | Balanced accuracy [95% CI] | Unhappy found | Neutral found | Happy found | Speechably minus this [95% CI] |
+| --- | --- | --- | --- | --- | --- |
+| `hopper_audio_perception_1` | 0.792 [0.729, 0.850] | 82.5% | 90.0% | 65.0% | −0.290 [−0.379, −0.200] |
+| `oruk_resonance_2` | 0.719 [0.654, 0.779] | 58.1% | 87.5% | 70.0% | −0.217 [−0.302, −0.129] |
+| `gemini_3_8_flash` | 0.702 [0.635, 0.767] | 58.1% | 87.5% | 65.0% | −0.200 [−0.292, −0.110] |
+| `gemini_3_5_flash` | 0.631 [0.560, 0.704] | 69.4% | 75.0% | 45.0% | −0.129 [−0.231, −0.029] |
+| `hume_prosody` | 0.606 [0.537, 0.671] | 34.4% | 85.0% | 62.5% | −0.104 [−0.196, −0.015] |
+| `tr_qwen3_5_omni_plus` | 0.544 [0.467, 0.621] | 50.6% | 65.0% | 47.5% | −0.042 [−0.152, 0.071] |
+| `modal_inkling` | 0.535 [0.469, 0.602] | 40.6% | 85.0% | 35.0% | −0.033 [−0.129, 0.067] |
+| `inworld_voice_profile` | 0.510 [0.456, 0.567] | 25.6% | 97.5% | 30.0% | −0.008 [−0.087, 0.069] |
+| **Speechably, 4-bit voice model** | **0.502** [0.431, 0.573] | 45.6% | 72.5% | 32.5% |  |
+| `tr_voxtral_small` | 0.481 [0.406, 0.558] | 61.9% | 47.5% | 35.0% | +0.021 [−0.083, 0.125] |
+| `openai_realtime` | 0.458 [0.400, 0.519] | 25.0% | 87.5% | 25.0% | +0.044 [−0.052, 0.135] |
+| Speechably's words model alone | 0.442 [0.369, 0.513] | 25.0% | 70.0% | 37.5% | +0.060 [−0.048, 0.169] |
 
-**Caution.** Leaving out the per-user adjustment was decided after the final test. The locked version with it scored 0.955.
-The strong and possible labels were set on development voices to meet chosen targets (80% of strong flags right), then described on voices already used once. All voices here
-act. The final sets are used up, so a later version needs new recordings.
+- **Speechably ranks 9th of 11.** Clearly better: 5. Too close to call: the other 5. Speechably's voice model is 113 MiB and runs in a browser.
+- **It says "neutral" too often.** It finds only 25% of angry voices. Its order is better than its label: a happy voice gets a happier score than an unhappy one with AUROC
+  0.877 [0.815, 0.925], against 0.771 for the words alone and 0.902 for version 2.
+- What could make this wrong: the release hides which clips share a speaker, so the intervals are too narrow, and the recordings are acted.
 
-**Browser version.** The app stores the voice model in 4 bits (113 MiB) and the words model in 8 bits. The rule, set before the check,
-was a mean AUROC within 0.01 of the full model with the same cutoffs. It passed: 0.961 against 0.964. It flags 68% of
-mismatches (71% in full precision), 2.4% of matches (2.8%) and 7.8% of neutral lines (7.7%, five voices). Compression
-changes the label on 7 to 8% of acted lines and 0.6% of audiobook lines, mostly near a cutoff. An 8-bit voice model (124 MiB) is
-closer to full precision on 40 clips (mean tone error 0.007 against 0.036) and is the first thing to try if labels prove
-unstable.
+`training/external/`, `reports/external.json`.
 
----
+## 2. Reading the voice without reading the words
 
-The sections below describe version 2, which the optional Python server still runs. Run on 2026-12-18 on UCSB's Pod cluster (1× V100 per job). The code is in `training/`, and every
-number below is printed by those scripts. Raw outputs (`metrics.json`, `voice_metrics.json`,
-`mustard_metrics.json` and per-pair score tables) are kept with the experiment folder; rerun the
-commands in the README to regenerate them.
+**Question.** Speech emotion models are trained on speech where tone and words usually agree. Does the voice score partly read the words?
 
-**Split discipline.** CREMA-D actors are split by a fixed seed: 27 calibration speakers and 64 test
-speakers, with no speaker in both. Every fitted parameter, the choice of method the app ships and
-every threshold come from the calibration side. Calibration text is EmoBank *dev*, test text is
-EmoBank *test*, and the text model never saw either (it was trained on EmoBank *train*). The 95% CIs
-resample speakers (cluster bootstrap, 1,000 reps), so they reflect speaker-to-speaker variation, not
-just clip count.
+**Data.** CREMA-ASIS (Chen et al. 2026): synthetic voices that say positive, neutral and negative sentences in five styles, so tone and
+words vary separately. Fitted on 63 speakers, chosen on 14, tested once on
+14 others: 1,270 built-in mismatches and 1,312 matches.
+The right answer is the style and the sentence tone each clip was made with. The methods and the measure
+were written down before anything was fitted. The four voice and word combinations count equally, so the words alone score 0.5.
 
-## 1. Voice channel: does it hear what listeners hear?
+| Method (fast voice model) | AUROC, built-in mismatch above match [95% CI] | Gain over version 2 [95% CI] | Voice score reads the words |
+| --- | --- | --- | --- |
+| Words alone | 0.490 [0.435, 0.551] | | |
+| Clip length alone | 0.491 [0.456, 0.526] | | |
+| Voice alone | 0.533 [0.487, 0.572] | | |
+| Version 2, as shipped | 0.571 [0.516, 0.626] | | 0.895 |
+| Final voice scores, refitted | 0.623 [0.553, 0.688] | +0.052 [−0.030, 0.127] | 0.835 |
+| Final voice scores, corrected for the words | 0.659 [0.603, 0.716] | +0.088 [0.017, 0.154] | 0.526 |
+| How unusual the voice is for these words | 0.688 [0.650, 0.724] | +0.117 [0.041, 0.184] | 0.580 |
+| One classifier on voice, words and their products | 0.639 [0.587, 0.691] | +0.069 [−0.001, 0.130] | |
+| **Linear classifier on the voice model's inner features (chosen on development speakers)** | **0.881** [0.855, 0.905] | **+0.310** [0.262, 0.359] | 0.484 |
 
-Model: `3loi/SER-Odyssey-Baseline-WavLM-Multi-Attributes` at commit `00d0e12`, run through the
-app's own inference code (`backend/services/acoustic_model.py`).
+The last column holds the speaking style fixed and asks whether the voice score still tells positive from negative sentences. 0.5 means
+it does not. Version 2's score did, and the old benchmark (section 5) hid it, because its voices spoke only neutral sentences.
 
-Ground truth: CREMA-D's **audio-only** crowd vote (listeners heard the voice without the face).
-The test set has 64 speakers and only clips with a single-label vote. CREMA-D has categories, not
-continuous ratings, so each dimension is tested on the contrast it must get right:
+The shipped model builds on the last row. It reads three groups of middle layers instead of the last ones, uses a small network, and
+adds a neutral class with audiobook readers as neutral examples (`training/distill/fit_tone.py`). Those later choices were made on
+development speakers and were not each scored on a test set, so no separate gain is claimed for them.
 
-| Dimension | Contrast | AUROC [95% CI] | Per-speaker median / 10th pct |
-|---|---|---|---|
-| Arousal | anger, fear, happy vs sad, neutral | **0.876** [0.863, 0.889] | 0.873 / 0.796 |
-| Valence | happy vs anger, disgust, fear, sad | **0.860** [0.835, 0.881] | 0.866 / 0.710 |
-| Dominance | anger vs fear, sad | **0.863** [0.838, 0.887] | 0.879 / 0.734 |
+What could make this wrong: the voices are synthetic, and the voice model had heard the original recordings of 4 of the 14 test speakers
+while it was distilled. `training/distill/compare_heads.py`.
 
-Within an emotion, predicted arousal also tracks how intense listeners rated the clip (Spearman ρ:
-anger 0.68, fear 0.40, happy 0.27, disgust 0.18, sad 0.12).
+## 3. The shipped voice model on acted speech
 
-Sanity check before the full run, because the model loads custom code whose call signature had never been exercised here.
-On 5 clips per emotion, mean predicted arousal ranked sad 0.30 < neutral 0.36 < disgust 0.38 <
-anger 0.50 < fear 0.59 < happy 0.63. That is the expected order, so the model's input
-normalisation and output order (arousal, dominance, valence) are wired correctly.
+**Data.** Five voices that played no part in development: two Expresso speakers and three EmoV-DB speakers, 600 built-in mismatches and
+697 matches. The voice side of the right answer is the style the speaker was told to use. The words side is
+the label of another published model (`cardiffnlp/twitter-roberta-base-sentiment-latest, confidence 0.6 or more`), so on that side the score is agreement with a model, not with
+people. The test was scored once.
 
-What this does **not** show: CCC on natural, continuous ratings. That needs MSP-Podcast (licensed)
-or your own rated recordings (`training/FINETUNING.md`). CREMA-D is acted speech, so these numbers
-are an upper bound on what to expect from a laptop microphone.
+| | Version 2, fast | Version 2, accurate | **Fixed before the test** | Live in the app (chosen afterwards) |
+| --- | --- | --- | --- | --- |
+| AUROC, built-in mismatch above match | 0.678 | 0.799 | **0.955** | 0.964 |
+| 95% CI, voices and sentences resampled | [0.586, 0.773] | [0.676, 0.917] | [0.923, 0.982] | [0.939, 0.985] |
+| Gain over version 2, fast | | | +0.276 [0.203, 0.355] | +0.285 [0.206, 0.366] |
+| Each voice | [0.593, 0.526, 0.675, 0.800, 0.798] | [0.691, 0.609, 0.790, 0.964, 0.943] | [0.908, 0.947, 0.945, 0.989, 0.986] | [0.937, 0.953, 0.950, 0.990, 0.989] |
+| Built-in mismatches flagged | 46% | 30% | 84% | 71% |
+| Matches flagged | 18% | 3% | 5% | 3% |
+| Neutral lines flagged, six voices | 45% | 29% | 15% | 6% |
+| EMIS, other synthetic voices, AUROC | 0.555 | 0.570 | 0.740 | 0.703 |
 
-## 2. Words channel: RoBERTa fine-tuned on EmoBank
+- **Which number to quote.** The version fixed before the test. The live app leaves out one step, an adjustment to each speaker's usual
+  score. That choice was made after seeing these results, so its score is not a clean test.
+- **What the live choice cost.** It flags fewer neutral lines and also finds fewer built-in mismatches.
+- **The cutoffs are a design choice.** They were set on synthetic and acted voices to meet targets that were picked, not
+  measured. The AUROC does not depend on them. The share of flags that are right is not reported, because it depends on
+  how common real mismatches between voice tone and word tone are, and nobody has measured that.
+- **What could make this wrong.** Actors told to sound angry may be easier to hear than people giving a talk, and the words model that labelled the test
+  dropped every line it was unsure about.
+- The final sets are used up. A later version needs new recordings.
 
-`training/finetune_text_vad.py`: roberta-base, mean pooling, loss = MSE + (1 − CCC), 5 epochs, epoch
-picked on dev mean CCC. EmoBank official split: 8,062 train, 999 dev, 1,000 test sentences.
+**Compressed for the browser.** The voice model is stored in 4 bits (113 MiB). The rule: mean AUROC within 0.01 of full precision, same cutoffs, set before the check. It passed.
 
-| | Valence | Arousal | Dominance |
-|---|---|---|---|
-| Test CCC | **0.821** | 0.562 | 0.524 |
-| Test Pearson r | 0.822 | 0.567 | 0.534 |
+| Live version | Full precision | In the browser |
+| --- | --- | --- |
+| AUROC, built-in mismatch above match | 0.964 | 0.961 |
+| Built-in mismatches flagged | 71% | 68% |
+| Matches flagged | 2.8% | 2.4% |
+| Label changes, acted lines | | 7% |
+| Label changes, audiobook lines | | 0.6% |
 
-Valence from text is far easier than arousal or dominance, the mirror image of the voice channel.
-That asymmetry is why the app keeps both channels.
+**Everyday video, CMU-MOSEI.** 2,446 clips from 702 YouTube videos of people talking. People rated the overall
+sentiment while watching, so the right answer mixes face, voice and words. The words alone explain 48% of the variation. The question is how much the voice adds.
 
-## 3. Voice-vs-words contradiction detection
+| Voice score | Variation explained beyond the words [95% CI], in percent |
+| --- | --- |
+| Fixed before the test | 0.2% [−0.1, 0.6] |
+| Live in the app | 0.5% [−0.1, 1.1] |
+| Version 2, fast | 1.0% [0.2, 1.9] |
+| Version 2, accurate | 3.0% [1.8, 4.4] |
 
-Superseded by section 0. There is no public corpus of natural speech labelled for tone-word contradiction. This benchmark
-follows the idea of CREMA-ASIS (Chen et al. 2026), which was not used at the time:
+The current versions show no benefit here. Version 2 adds a little, but its voice score also reads the words (section 2), so its gain cannot be credited to tone.
 
-- **Voice:** CREMA-D clips whose audio-only vote is unanimous and matches the acted emotion
-  (happy = positive; anger, disgust, fear, sad = negative).
-- **Words:** EmoBank sentences in the top or bottom 15% of gold valence for their split, rated by
-  the text model.
-- **Label:** 1 when the polarities differ. Each clip is paired with two positive and two negative
-  sentences, so the classes are balanced (50%).
+## 4. Words model
 
-The voice model never sees text and the text model never hears audio, so pairing a clip with a
-sentence the actor did not say is a fair test of the **fusion step**, exactly as the app uses it.
-It is not a test of natural sarcasm; section 4 is.
+RoBERTa-base with mean pooling, fine-tuned here on EmoBank (Buechel & Hahn 2017): 8,062 training sentences, 999 to
+choose the epoch, 1,000 for the test (`training/finetune_text_vad.py`). The right answer is people's ratings of real written sentences. The baseline
+is ridge regression on word and character counts, tuned on the same development sentences (`training/text_baseline.py`).
 
-Test: 64 speakers, 1,585 clips, 305 sentences, 6,340 pairs.
+| Agreement with people (CCC, 1 is perfect) [95% CI] | Baseline | RoBERTa | Gain |
+| --- | --- | --- | --- |
+| Valence: negative to positive | 0.493 [0.443, 0.540] | **0.821** [0.797, 0.843] | +0.328 [0.281, 0.377] |
+| Arousal: calm to excited | 0.324 [0.260, 0.385] | 0.562 [0.505, 0.612] | +0.238 [0.182, 0.296] |
+| Dominance: controlled to in control | 0.186 [0.124, 0.245] | 0.524 [0.466, 0.576] | +0.338 [0.270, 0.407] |
 
-The *distance method* is the first one built for this version, before the polarity method replaced it. It follows Jing and Laban (2026):
-the distance between voice and words in valence, arousal and dominance, turned into a probability by a two-part Gaussian mixture.
-Ours uses other models and gives dominance half weight, so this is not a test of their system. The April 2025 hackathon app did not compare voice and words.
+What could make this wrong: the sentences come from news, blogs, essays and fiction, not from talks.
 
-| Method | Calib AUROC | **Test AUROC [95% CI]** | Balanced acc.* | ECE |
-|---|---|---|---|---|
-| Distance method, hand-set values | 0.610 | 0.640 [0.624, 0.654] | 0.587 | 0.319 |
-| Distance method, mixture fitted | 0.530 | 0.593 [0.571, 0.612] | 0.557 | 0.238 |
-| Baseline: absolute valence gap | 0.601 | 0.637 [0.612, 0.658] | 0.598 | – |
-| v2 residual ("how unusual is this voice for these words") | 0.618 | 0.630 [0.613, 0.644] | 0.610 | 0.055 |
-| v2 residual, dimension weights learned | 0.648 | 0.659 [0.637, 0.679] | 0.629 | 0.026 |
-|  ↳ ablation: no rater-offset correction | 0.595 | 0.616 [0.591, 0.638] | 0.587 | – |
-|  ↳ ablation: no per-dimension noise scaling | 0.648 | 0.659 [0.638, 0.679] | 0.630 | – |
-| **v2 polarity: P(polarities differ) from calibrated per-channel probabilities** | **0.905** | **0.926 [0.915, 0.937]** | **0.841** | 0.099 |
+## 5. Version 2, kept on the optional Python server
 
-\*At the threshold chosen on the calibration split by Youden's J. Max-F1 is a degenerate choice at 50%
-prevalence, because flagging everything already scores F1 = 0.667.
+**The benchmark.** Happy, angry, disgusted, fearful and sad CREMA-D clips paired with clearly positive or negative EmoBank sentences: 6,340 pairs, 64
+speakers who are not in the 27 calibration speakers. The voice label is a unanimous vote of listeners who heard the audio only.
 
-- Paired difference, v2 polarity − distance method with hand-set values, on the same speakers: **ΔAUROC = +0.287
-  [0.269, 0.305]**. In every one of 1,000 bootstrap resamples, v2 was ahead.
-- Per speaker: v2 polarity median AUROC 0.929, 10th percentile 0.857, worst speaker 0.78. For
-  the distance method: median 0.644, 10th percentile 0.557, worst 0.48.
-- Version 2 ships the method with the best **calibration** AUROC (polarity). The choice was made
-  before looking at test.
-- Running each test pair through the app's own `fuse_utterances` with the shipped config
-  (`backend/fusion_config.json`) gives precision **0.91** and recall 0.56 (balanced accuracy
-  0.75). Recall is lower than the raw score suggests because the app holds back weak cases on
-  purpose: 9% go to *uncertain*, and neutral-sounding sentences go to *voice adds*. On contradictory
-  pairs the flagged types are mostly `possible_sarcasm` and `flat_delivery`.
+| Method | AUROC, built-in mismatch above match [95% CI] |
+| --- | --- |
+| Distance between voice and words, after Jing and Laban (2026), hand-set values | 0.640 [0.624, 0.654] |
+| The same, fitted | 0.593 [0.571, 0.612] |
+| Gap in valence | 0.637 [0.612, 0.658] |
+| How unusual the voice is for these words | 0.659 [0.637, 0.679] |
+| Calibrated chance that the two disagree (shipped) | 0.926 [0.915, 0.937] |
 
-What it tells you: on clean, acted speech, voice-vs-words polarity disagreement is detectable far
-better than the distance method managed. Most of the gain comes from calibrating each channel to its own decision
-boundary instead of comparing raw scores from two raters with different scales.
+**Why this score should not be quoted.** 84.5% of the voices are unhappy, so a positive sentence is nearly always a built-in mismatch. The words
+alone, with the voice ignored, score 0.844. With the four combinations counted equally, version 2 scores 0.668 and the words alone
+0.503 (`training/check_shortcut.py`). Every other test on this page counts them equally from the start.
 
-## 4. Real sarcasm, zero-shot: MUStARD
+**The server's voice model** (`3loi/SER-Odyssey-Baseline-WavLM-Multi-Attributes`, a published model used unchanged) against what listeners heard in the audio alone:
+4,769 CREMA-D clips, 64 speakers.
 
-MUStARD (Castro et al. 2019) has 690 utterances from four TV shows, half of them sarcastic, by 21
-speakers. The shipped config was applied unchanged; nothing was tuned on MUStARD.
+| | Contrast | AUROC [95% CI] | Median speaker | Worst speaker |
+| --- | --- | --- | --- | --- |
+| Arousal | anger, fear, happy against sad, neutral | 0.876 [0.863, 0.889] | 0.873 | 0.653 |
+| Valence | happy against anger, disgust, fear, sad | 0.860 [0.835, 0.881] | 0.866 | 0.586 |
+| Dominance | anger against fear, sad | 0.863 [0.838, 0.887] | 0.879 | 0.608 |
 
-| Score | AUROC [95% CI] | BBT / Friends / Golden Girls |
-|---|---|---|
-| v2 polarity (shipped) | 0.500 [0.455, 0.533] | 0.52 / 0.48 / 0.77 |
-| v2 residual (unusualness) | **0.665** [0.600, 0.706] | 0.57 / 0.72 / 0.85 |
-| Distance method, hand-set values | 0.641 [0.567, 0.704] | 0.54 / 0.68 / 0.95 |
-| Words valence alone | 0.533 [0.482, 0.610] | |
-| Voice valence alone (lower = more negative) | 0.300 [0.255, 0.368] | |
+**Sarcasm on television, MUStARD.** 690 lines, 345 marked sarcastic by the people who built the set. Version 2 was applied unchanged. Its score is
+at chance, 0.500 [0.455, 0.533]. How unusual the voice is for the words does better, 0.665 [0.600, 0.706]. The reason: sarcastic
+lines here sound more positive, not less (voice alone, lower is more negative: 0.300). So the app does not claim to detect sarcasm. The current model has not
+been tested on this set.
 
-The finding: on sitcom sarcasm, the polarity score is at chance, but the non-directional "unusual
-voice for these words" score is not. The reason is in the last row. Sarcastic lines here sound
-**more** positive, not less: voice valence ranks sincere lines above sarcastic ones only 30% of the
-time, so as a sarcasm detector it would score 0.70 the other way round. TV sarcasm is exaggerated
-enthusiasm, not a sour tone on happy words. That is a different contradiction from the one the
-in-domain benchmark measures.
+## 6. Speed
 
-Consequences for the app and the next step:
+Intel Xeon Gold 6148, 4 cores, headless Chromium, 4 threads. One run each.
 
-- The `possible_sarcasm` text says "can come across as sarcastic or unconvinced". It is coaching
-  wording for a mismatch, not a sarcasm detector, and the README never claims one.
-- A sarcasm-specific head would combine the polarity and residual scores with exaggeration features
-  (arousal and pitch-range z-scores), fitted with leave-one-show-out CV on MUStARD.
-- Fine-tuning the voice model is not justified by these numbers: the voice channel already
-  separates the categories well (section 1). The failure is in how the two channels' disagreement
-  maps onto sarcasm, not in the voice model.
+| Recording | Total | Transcript | Voice | Peak memory |
+| --- | --- | --- | --- | --- |
+| 29 s | 30.1 s | 11.6 s | 10.6 s | 1.8 GB |
+| 60 s | 47.4 s | 21.6 s | 17.4 s | 1.9 GB |
+| 120 s | 79.4 s | 38.7 s | 31.7 s | 1.91 GB |
 
-## 5. Not measured yet
-
-- CCC on real users' recordings (natural speech, laptop mic). This needs a small rated set; see
-  `training/FINETUNING.md`.
-- Gemini as the words rater. The shipped `fusion_config.json` is fitted for the local RoBERTa rater.
-  With Gemini rating the words, refit before trusting conflict flags (see `training/FINETUNING.md`).
-
-- Whether the coach's answers are better with the research notes than without. `scripts/coach_answers.mjs` collects both
-  versions with your own Gemini key and makes a sheet for blind rating.
-
-## 6. Known limitations
-
-- Transcript timestamps are approximate. They are snapped to pauses, but a word near a boundary can
-  land in the neighbouring utterance.
-- Voice calibration is population-level, so a naturally very low or very high voice can bias
-  arousal and dominance. Per-user baselines from a user's own history are a natural next step.
-- `possible_sarcasm` is coaching wording for a mismatch, not a sarcasm detector (section 4).
+These cores belong to a server processor. Laptops and phones have not been measured. Of 16 known synthetic lines run through the real browser,
+15 got the expected label and the other "can't tell".
 
 ## 7. The coach's research search
 
 **Question.** When a speaker asks something, is a research note that helps among the three the coach receives?
 
-**Data.** 56 notes (`frontend/src/studio/coachNotes.json`) and 310 real question titles from five Stack Exchange sites
-(CC BY-SA). 54 questions have at least one useful note and 256 have none. The method was chosen on 40% and scored once on the
-other 60%. The plan was written before any search was run: [`reports/coach/plan.md`](../reports/coach/plan.md).
+**Data.** 56 notes (`frontend/src/studio/coachNotes.json`) and 310 real question titles from five Stack Exchange sites (CC BY-SA). The right answers, which notes
+help which question, were written by a language model in one pass before any search was run. **No person has checked them.** The method was chosen on
+40% of the questions and scored once on the rest: [plan](../reports/coach/plan.md).
 
-| Method, on 32 unseen questions with a useful note | Useful note in the top three | MRR@10 |
+| Method, 32 unseen questions with a useful note | Useful note in the top three [95% CI] | MRR@10 |
 | --- | --- | --- |
-| Keyword search (BM25) | 0.53 [0.34, 0.69] | 0.45 |
-| all-MiniLM-L6-v2 | 0.66 [0.50, 0.81] | 0.56 |
-| bge-small-en-v1.5 | 0.66 [0.50, 0.81] | 0.64 |
-| **multi-qa-MiniLM-L6-cos-v1 (used)** | **0.75 [0.59, 0.88]** | **0.58** |
-| Keywords and MiniLM combined | 0.66 [0.50, 0.81] | 0.55 |
+| Keyword search (BM25) | 0.531 [0.344, 0.688] | 0.451 |
+| all-MiniLM-L6-v2 | 0.656 [0.500, 0.813] | 0.558 |
+| bge-small-en-v1.5 | 0.656 [0.500, 0.813] | 0.641 |
+| **multi-qa-MiniLM-L6-cos-v1 (used)** | **0.750** [0.594, 0.875] | 0.581 |
 
-Brackets are 95% bootstrap intervals over questions. The gain over keyword search is 0.22 in the top three (95% CI [0.06,
-0.41]) and 0.13 in MRR (95% CI [0.04, 0.22]). Four notes were corrected after the first scoring, which gave 0.75 against 0.56. The three embedding models are too close to rank. The browser version returns
-the same 24 of 32 (`frontend/e2e/search_parity.cjs`), takes about 9 ms a question, and needs a few seconds to load.
+The three embedding models are too close to rank.
 
-**What did not work.** A score cutoff was meant to keep the coach silent when no note fits. It hid useful notes too: with it,
-34% of answerable questions got a useful note and 88% of the others got none. So the app has no cutoff and leaves the
-choice to Gemini.
+**Citing only what fits.** With the first instructions, Gemini cited nothing for 0 of 20 questions that no note answers. With the
+current ones it cites nothing for 21 of 32. The cost: it cites a useful note for 20 of 32 questions that have one, down from
+24. How citations are counted was changed after the results:
+[plan and results](../reports/coach/answers_plan.md).
 
-**Does Gemini cite only what fits?** Not at first: it cited a note for 20 of 20 questions where none fits. Three versions of
-the instructions were compared on the 40%, and the best was scored on the 60% with `gemini-3.5-flash-lite`. As the app shows
-citations, it now cites nothing for 21 of 32 such questions, and it cites a useful note for 20 of 32 questions that have one,
-down from 24. So one in three off-topic questions still gets a study that does not answer it. How citations are counted was changed after
-the results: [plan and results](../reports/coach/answers_plan.md).
-
-**Limits.** The labels come from one pass without a second rater. Most questions are from academics, not from people using
-the app. The test is small, so the intervals are wide. The notes summarize abstracts, not full papers.
-
-Repeat it with `npm install --no-save @huggingface/transformers@3.8.1` and `node scripts/coach_search.mjs`.
+What could make this wrong: the labels, and the small number of questions.
 
 ## 8. How fast is too fast
 
-The app used to call any line above 180 words a minute "Fast pace", and that label replaced the one on tone. The limit had never
-been tested. On 846 TED talks (155 hours), 31 to 40% of 15-second stretches are above 180, and 86 to 91% of talks have one.
-Short lines are worse: they contain no pauses, and small timing errors double their pace.
+The app once called any line above 180 words a minute fast. On 846 TED talks (155 hours), 31% to 40% of 15-second stretches are
+above that. The app now measures pace over at least 15 seconds, pauses included, and says "fast stretch" above 225 words a minute, which holds for 4% to
+6% of those stretches. This says what is unusual in TED talks. It does not say when listeners stop following. `scripts/pace_reference.py`.
 
-Now pace is measured over at least 15 seconds around a line, pauses included, and shown next to the tone label. "Fast stretch" means
-above 225 words a minute, which holds for 4 to 6% of stretches in TED talks, alike in both halves of the talks. Ranges depend on whether sounds
-that the transcripts mark as unrecognized count as words. The limit says what is unusual in good talks. It does not say that listeners
-stop following. `scripts/pace_reference.py`, `reports/pace.json`.
+## 9. Not measured
+
+- Whether people giving real talks find the flags right or useful. The [listening study](STUDY.md) and the [coach test](COACH_TEST.md) are built to ask this and have no results.
+- How often voice tone and word tone really disagree in talks.
+- Laptop microphones, phones, accents and languages other than English on the whole app.
+- Gemini as the words model on the server. Its settings were fitted for RoBERTa.
 
 ## References
 
 - Adigwe et al. (2018). The Emotional Voices Database: Towards Controlling the Emotion Dimension in Voice Generation Systems. arXiv:1806.09514.
-- Carletta et al. (2005). The AMI Meeting Corpus: A Pre-announcement. *MLMI*.
-- Chen, S. et al. (2022). WavLM: Large-Scale Self-Supervised Pre-Training for Full Stack Speech Processing. *IEEE JSTSP* 16(6).
+- Bagher Zadeh et al. (2018). Multimodal Language Analysis in the Wild: CMU-MOSEI Dataset and Interpretable Dynamic Fusion Graph. *ACL*.
+- Buechel & Hahn (2017). EmoBank: Studying the Impact of Annotation Perspective and Representation Format on Dimensional Emotion Analysis. *EACL*.
+- Cao et al. (2014). CREMA-D: Crowd-sourced Emotional Multimodal Actors Dataset. *IEEE Trans. Affective Computing*.
+- Castro et al. (2019). Towards Multimodal Sarcasm Detection (An _Obviously_ Perfect Paper). *ACL*.
+- Chen, S. et al. (2022). WavLM: Large-Scale Self-Supervised Pre-Training for Full Stack Speech Processing. *IEEE JSTSP*.
+- Chen et al. (2026). When Vocal Tone and Literal Meaning Diverge: An Acoustic-Semantic Incongruity Study for Large Audio-Language Models (CREMA-ASIS). arXiv:2608.28966.
+- Goncalves et al. (2024). Odyssey 2024 Speech Emotion Recognition Challenge: Dataset, Baseline Framework, and Results.
+- Jing and Laban (2026). Incongruence-Aware Evaluation of Multimodal Speech Emotion Recognition in Audio Large Language Models. arXiv:2610.40883.
+- Debaupte et al. (2026). VocalAffectBench: Evaluating Vocal Emotion Recognition in AI Audio Models. Dataset, besimple-ai/vocal-affect-bench on Hugging Face. arXiv:2608.28932.
+- Liu et al. (2022). Make Acoustic and Visual Cues Matter: CH-SIMS v2.0 Dataset and AV-Mixup Consistent Module. *ICMI*. arXiv:2209.02604.
 - Nguyen et al. (2023). EXPRESSO: A Benchmark and Analysis of Discrete Expressive Speech Resynthesis. *Interspeech*.
 - Panayotov et al. (2015). Librispeech: An ASR corpus based on public domain audio books. *ICASSP*.
-- Bagher Zadeh et al. (2018). Multimodal Language Analysis in the Wild: CMU-MOSEI Dataset and Interpretable Dynamic Fusion Graph. *ACL*.
-
-- Cao et al. (2014). CREMA-D: Crowd-sourced Emotional Multimodal Actors Dataset. *IEEE Trans. Affective Computing* 5(4).
-- Buechel & Hahn (2017). EmoBank: Studying the Impact of Annotation Perspective and Representation Format on Dimensional Emotion Analysis. *EACL*.
-- Castro et al. (2019). Towards Multimodal Sarcasm Detection (An _Obviously_ Perfect Paper). *ACL* (MUStARD).
-- Goncalves et al. (2024). Odyssey 2024 Speech Emotion Recognition Challenge: Dataset, Baseline Framework, and Results. Source of the voice model.
-- Ben-David et al. (2016). Prosody and semantics are separate but not separable channels in the perception of emotional speech. *JSLHR* 59(1).
-- Chen et al. (2026). When Vocal Tone and Literal Meaning Diverge: An Acoustic-Semantic Incongruity Study for Large Audio-Language Models (CREMA-ASIS). arXiv:2608.28966.
-- Jing and Laban (2026). Incongruence-Aware Evaluation of Multimodal Speech Emotion Recognition in Audio Large Language Models. arXiv:2610.40883.
-- Huang et al. (2026). When Tone and Words Disagree: Towards Robust SER under Acoustic-Semantic Conflict. arXiv:2601.04564.
-- Li et al. (2025). InconVAD: A Two-Stage Dual-Tower Framework for Multimodal Emotion Inconsistency Detection. arXiv:2509.20140.

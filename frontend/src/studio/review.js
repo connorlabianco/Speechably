@@ -96,37 +96,12 @@ export function normalize(a) {
     version: a.version,
   };
 }
-const score = (valence, arousal, dominance) => ({
-  valence,
-  arousal,
-  dominance,
-});
+// The example talk: a synthetic voice, with the scores this app gave it (scripts/sample_rows.mjs).
 export const demo = normalize({
   filename: "Product launch pitch",
-  engine: "Illustrative sample",
-  transcription_data: sample.map((r, i) => ({
-    ...r,
-    voice: score(
-      [0.66, 0.52, 0.28, 0.63, 0.7, 0.61, 0.71][i],
-      [0.52, 0.48, 0.19, 0.59, 0.83, 0.57, 0.7][i],
-      0.6,
-    ),
-    words: score(
-      [0.61, 0.48, 0.87, 0.68, 0.72, 0.64, 0.76][i],
-      [0.55, 0.5, 0.85, 0.64, 0.7, 0.63, 0.75][i],
-      0.64,
-    ),
-    status: i === 2 ? "incongruent" : "congruent",
-    outcome: ["match", "neutral", "mismatch", "match", "match", "match", "match"][i],
-    ...(i === 2 && { strength: "strong", rank: 0 }),
-    conflict:
-      i === 2
-        ? {
-            message:
-              "Your words sound excited, but your voice drops in energy. Try lifting your pitch on “thrilled” and pause before naming the product.",
-          }
-        : null,
-  })),
+  engine: "Example",
+  version: sample.version,
+  transcription_data: sample.rows,
 });
 export function note(r) {
   if (r.conflict)

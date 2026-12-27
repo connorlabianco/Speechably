@@ -8,7 +8,7 @@ Two channels are scored separately and compared:
 
 Keeping the channels apart matters. Audio-language models lean on the words
 and miss tone when the two conflict, so one model hearing both would hide
-the very mismatches this module reports.
+the very lines this module looks for.
 
 How disagreement is measured
 ----------------------------
@@ -19,7 +19,8 @@ positive, p_v and p_w, from logistic regressions fitted on held-out data, and
     p_incongruent = p_v (1 - p_w) + (1 - p_v) p_w      (the polarities differ)
 
 scaled by voice reliability. On 64 unseen CREMA-D speakers paired with EmoBank
-text this reaches AUROC 0.93, against 0.64 for the distance method. The residual model below
+text this scores higher than the distance method, but the words alone do well on that test too
+(docs/BENCHMARKS.md, section 5). The residual model below
 still types each conflict (which direction the voice departs), and on real
 sitcom sarcasm (MUStARD) its non-directional score is the one that carries
 signal (0.665 vs 0.50), because sarcastic lines there sound *more* upbeat.

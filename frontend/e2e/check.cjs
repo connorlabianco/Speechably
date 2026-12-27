@@ -53,15 +53,15 @@ async function check() {
     await page.goto(url);
     await page.waitForSelector(".wave path", { state: "attached" });
     await shot("review");
-    assert.equal(await page.locator(".selected time").innerText(), "0:14");
+    assert.equal(await page.locator(".selected time").innerText(), "0:15");
     await page.getByLabel("Playback speed").selectOption("2");
     await btn("Replay line").click();
     await page.waitForFunction(
       () =>
         document.querySelector("audio").paused &&
-        document.querySelector("audio").currentTime > 20,
+        document.querySelector("audio").currentTime > 18,
     );
-    assert.equal(await page.locator(".selected time").innerText(), "0:14");
+    assert.equal(await page.locator(".selected time").innerText(), "0:15");
     await page.getByLabel("Playback speed").selectOption("1");
     await btn("Play").click();
     await page.waitForFunction(
@@ -83,7 +83,7 @@ async function check() {
     await btn("Subtitles (.srt)").click();
     assert.match(
       fs.readFileSync(await (await pending).path(), "utf8"),
-      /00:00:14,095/,
+      /00:00:15,/,
     );
     await page.setViewportSize({ width: 390, height: 844 });
     await shot("mobile");

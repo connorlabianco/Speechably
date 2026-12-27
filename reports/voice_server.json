@@ -1,0 +1,40 @@
+{
+ "model": "3loi/SER-Odyssey-Baseline-WavLM-Multi-Attributes",
+ "revision": "00d0e12ba9bf957f5aeea36e8663c8c61cb50ac9",
+ "clips": 4769,
+ "speakers": 64,
+ "label": "CREMA-D audio-only listener votes",
+ "arousal": {
+  "auroc": 0.876,
+  "ci95": [
+   0.863,
+   0.889
+  ],
+  "clips": 4360,
+  "speaker_median": 0.873,
+  "speaker_p10": 0.796,
+  "speaker_worst": 0.653
+ },
+ "valence": {
+  "auroc": 0.86,
+  "ci95": [
+   0.835,
+   0.881
+  ],
+  "clips": 2201,
+  "speaker_median": 0.866,
+  "speaker_p10": 0.71,
+  "speaker_worst": 0.586
+ },
+ "dominance": {
+  "auroc": 0.863,
+  "ci95": [
+   0.838,
+   0.887
+  ],
+  "clips": 1532,
+  "speaker_median": 0.879,
+  "speaker_p10": 0.734,
+  "speaker_worst": 0.608
+ }
+}

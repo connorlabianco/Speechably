@@ -23,8 +23,7 @@ python training/prepare_manifest.py --own_csv data/my_test.csv --own_scale 1-7 -
 python training/evaluate_ser.py --manifest data/own_test.csv --split test
 ```
 
-Report CCC per dimension **and** per speaker. Published natural-speech baselines (MSP-Podcast) sit
-around 0.4–0.7 depending on the dimension, with valence weakest from audio alone.
+Report CCC per dimension **and** per speaker.
 
 ## 2. Refit the fusion
 
@@ -36,8 +35,7 @@ flags.
 
 ## 3. Fine-tune the voice model (only if step 1 shows it is weak)
 
-The CREMA-D results do not justify this yet: the voice channel already separates emotions well. If
-your own audio says otherwise, train in two stages:
+Acted speech cannot answer this. If your own audio shows the voice channel is weak, train in two stages:
 
 ```bash
 # Stage 1: natural speech (MSP-Podcast needs an institution-signed licence from UT Dallas)

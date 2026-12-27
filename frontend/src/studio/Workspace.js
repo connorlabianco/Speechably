@@ -264,7 +264,10 @@ function Compare({ line }) {
           </div>
         </div>
       ))}
-      <small>The label compares positivity only. Energy and assurance describe your voice.</small>
+      <small>
+        The label compares positivity only. Energy and assurance describe your voice. Tone labels are experimental: they
+        were tested on acted voices, and have not been shown to help with everyday speech. Trust your ear first.
+      </small>
     </>
   );
 }
@@ -684,7 +687,7 @@ export default function Review({ data, url, id, config, user }) {
           </article>
           {!id && (
             <small className="caption">
-              Synthetic speech with illustrative scores.{" "}
+              A synthetic voice, with the scores this app gave it.{" "}
               <Link to="/new">
                 Try your own <ArrowRight />
               </Link>

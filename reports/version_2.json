@@ -1,0 +1,76 @@
+{
+ "info": {
+  "calib_pairs": 1896,
+  "test_pairs": 6340,
+  "calib_speakers": 27,
+  "test_speakers": 64,
+  "test_positive_rate": 0.5,
+  "voice_clips_test": 1585,
+  "sentences_test": 305
+ },
+ "methods": {
+  "v1_shipped": {
+   "auroc": 0.64,
+   "ci95": [
+    0.624,
+    0.654
+   ]
+  },
+  "v1_calibrated": {
+   "auroc": 0.593,
+   "ci95": [
+    0.571,
+    0.612
+   ]
+  },
+  "v2_residual": {
+   "auroc": 0.63,
+   "ci95": [
+    0.613,
+    0.644
+   ]
+  },
+  "v2_residual_learned_weights": {
+   "auroc": 0.659,
+   "ci95": [
+    0.637,
+    0.679
+   ]
+  },
+  "v2_polarity": {
+   "auroc": 0.926,
+   "ci95": [
+    0.915,
+    0.937
+   ]
+  },
+  "ablation_no_noise_scaling": {
+   "auroc": 0.659,
+   "ci95": [
+    0.638,
+    0.679
+   ]
+  },
+  "ablation_no_rater_offset": {
+   "auroc": 0.616,
+   "ci95": [
+    0.591,
+    0.638
+   ]
+  },
+  "baseline_valence_gap": {
+   "auroc": 0.637,
+   "ci95": [
+    0.612,
+    0.658
+   ]
+  }
+ },
+ "shortcut": {
+  "unhappy_voice_share": 0.845,
+  "words_alone": 0.844,
+  "equal_cells": 0.668,
+  "words_alone_equal_cells": 0.503,
+  "note": "training/check_shortcut.py"
+ }
+}

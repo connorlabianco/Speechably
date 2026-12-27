@@ -1,105 +1,175 @@
 {
  "date": "2026-12-22",
  "version": "tone-1",
- "final_test_fast_model": {
-  "data": "Expresso ex03, ex04; EmoV-DB bea, jenie, sam (josh: neutral lines only). 651 mismatches, 719 matches. Scored once.",
-  "mismatch_auroc": {
-   "version_2": 0.678,
-   "now": 0.964,
-   "change": 0.285,
-   "ci95": [
-    0.21,
-    0.375
-   ]
-  },
-  "mismatches_flagged": {
-   "version_2": 0.459,
-   "now": 0.712,
-   "change": 0.253,
-   "ci95": [
-    0.17,
-    0.337
-   ]
-  },
-  "neutral_flagged_six_voices": {
-   "version_2": 0.447,
-   "now": 0.064,
-   "change": -0.383,
-   "ci95": [
-    -0.5,
-    -0.257
-   ]
-  },
-  "matches_flagged": {
-   "version_2": 0.184,
-   "now": 0.028,
-   "change": -0.157,
-   "ci95": [
-    -0.259,
-    -0.058
-   ]
-  },
-  "flags_right_10_in_100": {
-   "version_2": 0.102,
-   "now": 0.553,
-   "change": 0.45,
-   "ci95": [
-    0.259,
-    0.871
-   ]
-  },
-  "clean_readers_flagged": {
-   "version_2": 0.435,
-   "now": 0.011
-  },
-  "version_2_accurate_model": {
-   "mismatch_auroc": 0.799,
-   "mismatches_flagged": 0.298,
-   "neutral_flagged_six_voices": 0.294,
-   "clean_readers_flagged": 0.392,
-   "matches_flagged": 0.033
-  }
- },
- "spontaneous_speech_mosei": {
-  "clips": 2446,
-  "variation_explained_beyond_words": 0.0021,
-  "ci95": [
-   -0.0014,
-   0.006
+ "final_test": {
+  "data": "Acted speech. Expresso ex03, ex04; EmoV-DB bea, jenie, sam (josh: neutral lines only).",
+  "voice_label": "the style the speaker was told to use",
+  "words_label": "cardiffnlp/twitter-roberta-base-sentiment-latest, confidence 0.6 or more",
+  "mismatches": 600,
+  "matches": 697,
+  "voices": [
+   "Expresso ex03",
+   "Expresso ex04",
+   "EmoV-DB bea",
+   "EmoV-DB jenie",
+   "EmoV-DB sam"
   ],
-  "reading": "no benefit shown"
- },
- "flag_strength": {
-  "all": {
-   "right": 0.51,
+  "fixed_in_advance": {
+   "auroc": 0.955,
    "ci95": [
-    0.33,
-    1.0
-   ]
-  },
-  "strong": {
-   "right": 0.93,
-   "ci95": [
-    0.68,
-    1.0
+    0.923,
+    0.982
    ],
-   "mismatches_covered": 0.11
+   "by_voice": [
+    0.908,
+    0.947,
+    0.945,
+    0.989,
+    0.986
+   ],
+   "gain_over_version_2": 0.276,
+   "gain_ci95": [
+    0.203,
+    0.355
+   ],
+   "other_synthetic_voices_auroc": 0.74,
+   "mismatches_flagged": 0.837,
+   "matches_flagged": 0.05,
+   "neutral_flagged": 0.151,
+   "neutral_flagged_by_voice": [
+    0.254,
+    0.238,
+    0.104,
+    0.02,
+    0.012,
+    0.28
+   ],
+   "readers_flagged": 0.046
   },
-  "possible": {
-   "right": 0.47,
+  "live": {
+   "auroc": 0.964,
    "ci95": [
-    0.3,
-    0.96
+    0.939,
+    0.985
+   ],
+   "by_voice": [
+    0.937,
+    0.953,
+    0.95,
+    0.99,
+    0.989
+   ],
+   "gain_over_version_2": 0.285,
+   "gain_ci95": [
+    0.206,
+    0.366
+   ],
+   "other_synthetic_voices_auroc": 0.703,
+   "mismatches_flagged": 0.712,
+   "matches_flagged": 0.028,
+   "neutral_flagged": 0.064,
+   "neutral_flagged_by_voice": [
+    0.186,
+    0.183,
+    0.016,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "readers_flagged": 0.005
+  },
+  "version_2_fast": {
+   "auroc": 0.678,
+   "ci95": [
+    0.586,
+    0.773
+   ],
+   "by_voice": [
+    0.593,
+    0.526,
+    0.675,
+    0.8,
+    0.798
+   ],
+   "gain_over_version_2": null,
+   "gain_ci95": null,
+   "other_synthetic_voices_auroc": 0.555,
+   "mismatches_flagged": 0.459,
+   "matches_flagged": 0.184,
+   "neutral_flagged": 0.447,
+   "neutral_flagged_by_voice": [
+    0.331,
+    0.357,
+    0.495,
+    0.508,
+    0.501,
+    0.491
+   ],
+   "readers_flagged": 0.421
+  },
+  "version_2_accurate": {
+   "auroc": 0.799,
+   "ci95": [
+    0.676,
+    0.917
+   ],
+   "by_voice": [
+    0.691,
+    0.609,
+    0.79,
+    0.964,
+    0.943
+   ],
+   "gain_over_version_2": null,
+   "gain_ci95": null,
+   "other_synthetic_voices_auroc": 0.57,
+   "mismatches_flagged": 0.298,
+   "matches_flagged": 0.033,
+   "neutral_flagged": 0.294,
+   "neutral_flagged_by_voice": [
+    0.091,
+    0.085,
+    0.323,
+    0.456,
+    0.452,
+    0.36
+   ],
+   "readers_flagged": 0.421
+  }
+ },
+ "real_speech_mosei": {
+  "clips": 2446,
+  "videos": 702,
+  "fixed_in_advance": {
+   "added": 0.0021,
+   "ci95": [
+    -0.0015,
+    0.0058
    ]
   },
-  "top_3": {
-   "right": 0.78,
-   "version_2": 0.33
+  "words_alone": 0.481,
+  "live": {
+   "added": 0.0047,
+   "ci95": [
+    -0.0011,
+    0.0108
+   ]
   },
-  "talks_without_mismatch_showing_a_flag": {
-   "any": 0.56,
-   "strong_only": 0.07
-  }
+  "version_2_fast": {
+   "added": 0.0104,
+   "ci95": [
+    0.0016,
+    0.0193
+   ]
+  },
+  "version_2_accurate": {
+   "added": 0.0303,
+   "ci95": [
+    0.0178,
+    0.0441
+   ]
+  },
+  "label": "people rated the overall sentiment of the video; they saw it and heard the words"
  },
  "browser_model": {
   "rule": "mean AUROC within 0.01 of full precision, same cutoffs, set before the check",

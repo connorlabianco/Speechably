@@ -122,6 +122,7 @@ export async function run(file, update, rows, signal, { offline = false } = {}) 
       const scored = await phase({ buffer, rows: heard.rows }, update, signal);
       return {
         ...scored,
+        warnings: [...(heard.warnings || []), ...(scored.warnings || [])],
         device: heard.device,
         timings: { ...heard.timings, ...scored.timings },
         elapsedMs: heard.elapsedMs + scored.elapsedMs,

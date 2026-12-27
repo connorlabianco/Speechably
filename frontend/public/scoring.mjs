@@ -1,6 +1,6 @@
 // Model-side steps of the Python pipeline (acoustic_model.py, text_affect.py, pipeline.py), shared by
 // the browser worker and the Node parity check. Model calls are injected, so this file has no runtime.
-import { SR, detectSpeech, buildUtterances, utteranceProsody } from "./audio.mjs";
+import { SR, detectSpeech, buildUtterances, keepWords, utteranceProsody } from "./audio.mjs";
 import { TONES } from "./tone.mjs";
 
 const clip01 = (x) => Math.min(1, Math.max(0, x));
@@ -114,5 +114,5 @@ export function wordsToRows(words, duration, gap = 0.5) {
     }
   }
   if (cur) rows.push(cur);
-  return rows.filter((r) => r.end > r.start);
+  return keepWords(rows, (r) => r.end > r.start);
 }

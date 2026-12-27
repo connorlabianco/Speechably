@@ -1,0 +1,42 @@
+{
+ "utterances": 690,
+ "sarcastic": 345,
+ "speakers": 21,
+ "methods": {
+  "v2_polarity": {
+   "auroc": 0.5,
+   "ci95": [
+    0.455,
+    0.533
+   ]
+  },
+  "v2_residual": {
+   "auroc": 0.665,
+   "ci95": [
+    0.6,
+    0.706
+   ]
+  },
+  "v1_distance_shipped": {
+   "auroc": 0.641,
+   "ci95": [
+    0.567,
+    0.704
+   ]
+  },
+  "words_valence_only": {
+   "auroc": 0.533,
+   "ci95": [
+    0.482,
+    0.61
+   ]
+  },
+  "voice_valence_only": {
+   "auroc": 0.3,
+   "ci95": [
+    0.255,
+    0.368
+   ]
+  }
+ }
+}

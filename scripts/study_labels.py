@@ -1,10 +1,8 @@
 """
-Turns listeners' answers about the everyday clips into two separate records (docs/STUDY.md):
+Turns listeners' answers about the everyday clips into labels made by people only (docs/STUDY.md).
 
-  labels_people.csv     people only. Used to TEST a model, so it holds no model score, and not even whether
-                        the model had picked the clip.
-  labels_training.csv   the model's own guess updated by people's answers. Used to TRAIN a later version,
-                        never to test one. Clips in the test half of reports/clip_split.json are left out.
+  labels_people.csv     one row per clip. It holds no model score, and not even whether the model had picked the clip.
+                        Rows in the "test" half of reports/clip_split.json are for testing a model, the others may train one.
 
   python scripts/study_labels.py --phase pilot     # from the tables that scripts/study_report.py also reads
   python scripts/study_labels.py                   # main phase, once its planned number of listeners is in
@@ -25,11 +23,6 @@ from study_report import PLAN, both, load  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FEWEST, AGREE = 5, 0.75
-ACCURACY = 0.75      # assumed chance that one listener is right about a clip
-# The model's starting guess that a line is off, from the final test on acted speech if 1 line in 10 is a mismatch
-# (docs/BENCHMARKS.md): strong flags were right 93% of the time and possible ones 47%. The model missed 29% of mismatches
-# and flagged 6% of neutral lines, which leaves about 3% among lines it did not flag.
-STRONG, POSSIBLE, UNFLAGGED = 0.93, 0.47, 0.03
 
 
 def clean(trials, answers, phases):
@@ -54,17 +47,7 @@ def people(a, split):
     return d.rename_axis("clip").reset_index()
 
 
-def training(a, d, tone, accuracy=ACCURACY):
-    """The model's guess, moved up or down by each clear answer. Only for clips that may be trained on."""
-    score = a.groupby("item").score.first()
-    d = d[d.split.eq("train") & d.label.isin(["off", "fits"])].copy()
-    s = d["clip"].map(score).astype(float)
-    d["model_guess"] = np.select([s >= tone["strong"], s >= tone["mismatch"]], [STRONG, POSSIBLE], UNFLAGGED)
-    odds = d.model_guess / (1 - d.model_guess) * (accuracy / (1 - accuracy)) ** (d.off - d.fits)
-    return d.assign(chance_off=(odds / (1 + odds)).round(3))[["clip", "model_guess", "off", "fits", "unsure", "chance_off"]]
-
-
-def build(trials, answers, split, tone, phase="main", plan=None):
+def build(trials, answers, split, phase="main", plan=None):
     if phase == "main":      # labels per clip would give the study's result away before it is finished
         want = (plan or {}).get("listeners")
         main = trials[trials.phase.eq("main") & ~trials.returning_visitor.astype(bool)]
@@ -77,7 +60,7 @@ def build(trials, answers, split, tone, phase="main", plan=None):
     d = people(a, split)
     if d.split.eq("unknown").any():
         raise SystemExit("Some clips are not in reports/clip_split.json. Assign them, by whole speakers, before reading any label.")
-    return d, training(a, d, tone), dict(clips=len(d), labels=d.label.value_counts().to_dict(), left_out_missed_both_known=careless, known_clips=known)
+    return d, dict(clips=len(d), labels=d.label.value_counts().to_dict(), left_out_missed_both_known=careless, known_clips=known)
 
 
 if __name__ == "__main__":
@@ -89,7 +72,6 @@ if __name__ == "__main__":
     trials, answers = (load(f"{x.dir}/{k}.json") for k in ("trials", "answers"))
     if not len(answers):
         sys.exit("No answers recorded yet.")
-    d, t, info = build(trials, answers, read("reports", "clip_split.json"), read("frontend", "public", "tone.json"), x.phase, json.load(open(PLAN)))
+    d, info = build(trials, answers, read("reports", "clip_split.json"), x.phase, json.load(open(PLAN)))
     d.to_csv(f"{x.dir}/labels_people.csv", index=False)
-    t.to_csv(f"{x.dir}/labels_training.csv", index=False)
-    print(json.dumps(dict(info, training_clips=len(t)), indent=1))
+    print(json.dumps(info, indent=1))

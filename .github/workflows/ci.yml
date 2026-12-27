@@ -17,7 +17,9 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       # The tests fake torch, Whisper and Gemini, so CI needs no model downloads.
       - run: pip install numpy pydantic pytest flask==3.1.2 flask-cors==6.0.2 flask-sqlalchemy==3.1.1 flask-login==0.6.3 "authlib>=1.3,<2" python-dotenv requests "google-genai>=1.20" "reportlab>=4,<5" scikit-learn pandas
-      - run: python -m pytest -q backend/tests
+      - run: python -m pytest -q backend/tests training/external
+      # README and benchmarks match the reports, and every other number has a row in docs/NUMBERS.csv.
+      - run: python scripts/make_readme.py --check
 
   frontend:
     runs-on: ubuntu-latest
@@ -46,6 +48,8 @@ jobs:
           sleep 1
           node e2e/isolation.cjs
           STUDIO_URL=http://127.0.0.1:8798 STUDIO_BROWSER=chromium node e2e/rag.cjs
+          STUDIO_URL=http://127.0.0.1:8798 STUDIO_BROWSER=chromium node e2e/check.cjs
+          STUDIO_URL=http://127.0.0.1:8798 STUDIO_BROWSER=chromium node e2e/coach.cjs
       # The listening study and voice sharing against a local Worker, database and bucket.
       - run: npm run test:study
 
